@@ -1,0 +1,3 @@
+condition,run,magnitude,gain,autocenter,applied_magnitude,pattern,direction,toward_1to5,away_1to5,wrong_direction_count,abort_count,notes
+B,1,0.15,100,15,,,,-1,,,,,"gain100 control; verify applied=0.15 in ffb_status before rating; box left in blue band; stop at first CRITICAL"
+B,2,0.20,100,15,,,,-1,,,,,"only if 0.15 not felt; verify applied=0.20"
