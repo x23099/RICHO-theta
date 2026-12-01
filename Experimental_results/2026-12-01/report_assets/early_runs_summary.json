@@ -1,0 +1,38 @@
+{
+  "schema": "ffb_field_run_summary_v1",
+  "date": "2026-12-01",
+  "condition": "B bench early (direction=0, before fix)",
+  "runs": [
+    {
+      "run": "0.15",
+      "status_log": "ffb_status_20261201_B015.log",
+      "applied": {"0.15": 121},
+      "pattern": {"1": 121},
+      "direction": {"-1": 121},
+      "autocenter": 15,
+      "note": "applied 0.15。direction=0の未修正。体感なし。"
+    },
+    {
+      "run": "0.152 typo",
+      "status_log": "ffb_status_20261201_B015.log",
+      "applied": {"0.152": 112},
+      "pattern": {"1": 112},
+      "direction": {"-1": 112},
+      "autocenter": 15,
+      "note": "起動がbench_max_magnitude=0.1520/max_magnitude=0.1520。0.20は未実施。体感なし。"
+    },
+    {
+      "run": "0.20 r02",
+      "status_log": "ffb_status_20261201_B020r02.log",
+      "applied": {"0.20": 108, "0.15": 3},
+      "pattern": {"1": 108, "3": 3},
+      "direction": {"-1": 108, "0": 3},
+      "autocenter": 15,
+      "note": "constant_direction_sign=-1.0。applied 0.20。末尾の3 frameはUNKNOWN pulse 0.15。体感なし。"
+    }
+  ],
+  "note": "0.15と0.152は同じB015ログに含まれる。0.20 r02は別ログ。direction=0のため、いずれもG923の定常力は実質ゼロだったと推定。",
+  "physical_metric_verified": false,
+  "usable_for_ffb": false,
+  "published_to_ros": false
+}

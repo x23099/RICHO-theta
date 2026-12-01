@@ -1,8 +1,22 @@
 # コーン測距・FFB開発 引き継ぎ資料
 
-最新作業枠: **2026-11-26（学校・カメラ/Kobuki/G923）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
+最新作業枠: **2026-12-01（学校・カメラ/Kobuki/G923）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
 
-## 11/26最新：A/Bベンチとcontinuous cadence、autocenter 15でベースライン軽量化、0.15の方向力は不足
+## 12/01最新：定常力の`direction=0`を特定、backend修正後も無反応でlevel/再生経路が残課題
+
+[日報](Daily_reports/2026-12-01_daily_report.md)・[実験索引](Experimental_results/2026-12-01/README.md)・[代表資料](Experimental_results/2026-12-01/report_assets/README.md)・[評定CSV](Experimental_results/2026-12-01/record_2026-12-01.csv)。前日commitは`4386ffc`（1201v1、RUNBOOK/評定CSV）。
+
+**今日の核心：G923の定常力は`direction`フィールドが`0x4000`でないと出ない。** `fftest`の逆アセンブルで`direction=0x4000`を見つけ、raw `FF_CONSTANT`で確認した。`direction=0`では0.8でも無反応、`0x4000`では0.15〜0.40でハンドルが回転する。backendの`build_constant_effect`は`direction=0`だったため、11/26以降の0.15/0.20が無反応だったと**推定**される。
+
+**実機run**（[代表資料](Experimental_results/2026-12-01/report_assets/README.md)）：0.15は`applied=0.15`・active 121、0.20初回は起動が`0.1520`のタイプミスで`applied=0.152`、0.20 r02は`applied=0.20`。いずれも体感なし。カメラ側はB `side_direction`・`continuous`・`direction=-1`・corridor内。backendに`0x4000`を入れ、autocenter 0、`MAX_EFFECT_DURATION_MS=5000`、同一値の再upload抑制（`_last_key`/`_last_play`）を順に試したが、constdir r01〜r04（applied 0.15、active 362/412/507/543）は**まだ無反応**。r04末尾に`fault=true`11件（`invalid_request:unknown_receiver_token`）。
+
+**Spring/Damper**：[spring_damper_tests.md](Experimental_results/2026-12-01/report_assets/spring_damper_tests.md)。Springは`center`（戻り位置）だけ効き、coeff/左右非対称は知覚できない。Damperは固定ドラッグで速度比例にならない。定常力の代替にはならない。
+
+**次（12/02）は5つのgrepから**：`FF_MAGNITUDE_MAX`、`ABSOLUTE_MAX_NORMALIZED_MAGNITUDE`、`_last_key`、`def stop`、`def close`。`applied_magnitude`は正規化値で、実デバイスのint16 levelではない。`FF_MAGNITUDE_MAX`が32767でなければlevelが桁違いに小さい。`_last_key`がstop/closeでリセットされなければ、2回目以降の再uploadがスキップされる。32767ならbackendを単体で動かして0.15を3秒出し、rawと比較する。levelと再生経路が確定するまで0.20/0.25の再試験はしない。**フィールドの`max_magnitude=0.05`は不変**。0.15/0.20はベンチ専用。
+
+**環境メモ**：カメラPCの`oit_interfaces`は`/home/matunuc/ffb/install`。`source /home/matunuc/ffb/install/setup.bash`が必要。preflightのunit testsは11/18 frame-packet成果物ガード6件でFAILするため`--skip-tests`。`fftest`はマスターゲインを75%にし、autocenterを外すことがある。テスト後は`ffset -a`で戻す。
+
+## 11/26：A/Bベンチとcontinuous cadence、autocenter 15でベースライン軽量化、0.15の方向力は不足
 
 [日報](Daily_reports/2026-11-26_daily_report.md)・[実験索引](Experimental_results/2026-11-26/README.md)・[代表資料](Experimental_results/2026-11-26/report_assets/README.md)・[評定CSV](Experimental_results/2026-11-26/record_2026-11-26.csv)。前日commitは`842fe92`。
 

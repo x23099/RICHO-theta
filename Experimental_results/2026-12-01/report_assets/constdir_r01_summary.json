@@ -1,0 +1,136 @@
+{
+  "schema": "ffb_field_run_summary_v1",
+  "date": "2026-12-01",
+  "condition": "B constdir bench",
+  "run": "constdir_r01",
+  "archive": "ffb_B_constdir_r01_20261201_195959_482.tar.xz",
+  "autocenter": 15,
+  "effect_duration_ms": 120,
+  "status": {
+    "blocks": 806,
+    "active_frames": 362,
+    "applied": {
+      "0.15": 362
+    },
+    "requested": {
+      "0.25": 30,
+      "0.4": 332
+    },
+    "pattern": {
+      "1": 362
+    },
+    "direction": {
+      "-1": 362
+    },
+    "reason": {
+      "ttc_warning": 30,
+      "ttc_critical": 332
+    },
+    "fault_true": 0,
+    "segments": [
+      {
+        "duration": 6.33,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 0.79,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 1.97,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 3.07,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      }
+    ]
+  },
+  "detections": {
+    "rows": 621,
+    "risk_levels": {
+      "CLEAR": 251,
+      "PATH": 6,
+      "WARNING": 30,
+      "CRITICAL": 334
+    },
+    "pattern": {
+      "off": 257,
+      "steady": 364
+    },
+    "active_frames": 364,
+    "requested": {
+      "0.0": 257,
+      "0.25": 30,
+      "0.4": 334
+    },
+    "direction": {
+      "0": 257,
+      "-1": 364
+    },
+    "corridor": {
+      "0": 260,
+      "1": 361
+    },
+    "x_m": {
+      "n": 619,
+      "min": -0.676,
+      "median": -0.2149,
+      "max": -0.2092
+    },
+    "z_m": {
+      "n": 619,
+      "min": 0.8192,
+      "median": 0.8355,
+      "max": 1.4465
+    },
+    "distance_m": {
+      "n": 619,
+      "min": 0.8571,
+      "median": 0.863,
+      "max": 1.5967
+    },
+    "odom_linear_mps": {
+      "n": 621,
+      "min": -0.1962,
+      "median": 0.5395,
+      "max": 0.5843
+    }
+  },
+  "note": "1回目（direction=0x4000適用後）。applied 0.15, pattern 1, direction -1。体感なし。",
+  "physical_metric_verified": false,
+  "usable_for_ffb": false,
+  "published_to_ros": false
+}

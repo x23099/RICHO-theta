@@ -1,0 +1,136 @@
+{
+  "schema": "ffb_field_run_summary_v1",
+  "date": "2026-12-01",
+  "condition": "B constdir bench",
+  "run": "constdir_r04",
+  "archive": "ffb_B_constdir_r04_20261201_205109_106.tar.xz",
+  "autocenter": 0,
+  "effect_duration_ms": 5000,
+  "status": {
+    "blocks": 1441,
+    "active_frames": 543,
+    "applied": {
+      "0.15": 543
+    },
+    "requested": {
+      "0.25": 94,
+      "0.4": 449
+    },
+    "pattern": {
+      "1": 543
+    },
+    "direction": {
+      "-1": 543
+    },
+    "reason": {
+      "ttc_warning": 94,
+      "ttc_critical": 449
+    },
+    "fault_true": 11,
+    "segments": [
+      {
+        "duration": 3.73,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 5.85,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 6.06,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 2.27,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      }
+    ]
+  },
+  "detections": {
+    "rows": 1181,
+    "risk_levels": {
+      "CLEAR": 627,
+      "PATH": 11,
+      "WARNING": 94,
+      "CRITICAL": 449
+    },
+    "pattern": {
+      "off": 638,
+      "steady": 543
+    },
+    "active_frames": 543,
+    "requested": {
+      "0.0": 638,
+      "0.25": 94,
+      "0.4": 449
+    },
+    "direction": {
+      "0": 638,
+      "-1": 543
+    },
+    "corridor": {
+      "0": 637,
+      "1": 544
+    },
+    "x_m": {
+      "n": 1181,
+      "min": -0.1499,
+      "median": -0.1451,
+      "max": -0.1384
+    },
+    "z_m": {
+      "n": 1181,
+      "min": 0.8233,
+      "median": 0.8323,
+      "max": 0.8383
+    },
+    "distance_m": {
+      "n": 1181,
+      "min": 0.8348,
+      "median": 0.8448,
+      "max": 0.8513
+    },
+    "odom_linear_mps": {
+      "n": 1181,
+      "min": -0.0107,
+      "median": 0.3859,
+      "max": 0.5651
+    }
+  },
+  "note": "同一値の再upload抑制（_last_key）。applied 0.15。体感なし。fault=true 11件は末尾のunknown_receiver_token。",
+  "physical_metric_verified": false,
+  "usable_for_ffb": false,
+  "published_to_ros": false
+}

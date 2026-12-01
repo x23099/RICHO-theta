@@ -1,3 +1,8 @@
-condition,run,magnitude,gain,autocenter,applied_magnitude,pattern,direction,toward_1to5,away_1to5,wrong_direction_count,abort_count,notes
-B,1,0.15,100,15,,,,-1,,,,,"gain100 control; verify applied=0.15 in ffb_status before rating; box left in blue band; stop at first CRITICAL"
-B,2,0.20,100,15,,,,-1,,,,,"only if 0.15 not felt; verify applied=0.20"
+condition,run,magnitude,gain,autocenter,duration_ms,applied_magnitude,pattern,direction,toward_1to5,away_1to5,wrong_direction_count,abort_count,notes
+B,015,0.15,100,15,120,0.15,1,-1,1,1,0,0,"direction=0 bug; no weight; box left"
+B,020typo,0.152,100,15,120,0.152,1,-1,1,1,0,0,"launched 0.1520; 0.20 not actually tested"
+B,020r02,0.20,100,15,120,0.20,1,-1,1,1,0,0,"constant_direction_sign=-1.0; no weight"
+B,constdir_r01,0.15,100,15,120,0.15,1,-1,1,1,0,0,"after backend direction=0x4000; no weight"
+B,constdir_r02,0.15,100,0,120,0.15,1,-1,1,1,0,0,"autocenter 0; no weight"
+B,constdir_r03,0.15,100,0,5000,0.15,1,-1,1,1,0,0,"MAX_EFFECT_DURATION_MS=5000; no weight"
+B,constdir_r04,0.15,100,0,5000,0.15,1,-1,1,1,0,0,"skip unchanged re-upload; no weight; 11 fault unknown_receiver_token"

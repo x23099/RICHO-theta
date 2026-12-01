@@ -1,0 +1,148 @@
+{
+  "schema": "ffb_field_run_summary_v1",
+  "date": "2026-12-01",
+  "condition": "B constdir bench",
+  "run": "constdir_r03",
+  "archive": "ffb_B_constdir_r03_20261201_203750_678.tar.xz",
+  "autocenter": 0,
+  "effect_duration_ms": 5000,
+  "status": {
+    "blocks": 1414,
+    "active_frames": 507,
+    "applied": {
+      "0.15": 507
+    },
+    "requested": {
+      "0.25": 123,
+      "0.4": 384
+    },
+    "pattern": {
+      "1": 507
+    },
+    "direction": {
+      "-1": 507
+    },
+    "reason": {
+      "ttc_warning": 123,
+      "ttc_critical": 384
+    },
+    "fault_true": 1,
+    "segments": [
+      {
+        "duration": 2.37,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 1.35,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 7.07,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 4.05,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 1.94,
+        "applied": [
+          0.15
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      }
+    ]
+  },
+  "detections": {
+    "rows": 1098,
+    "risk_levels": {
+      "CLEAR": 581,
+      "PATH": 6,
+      "WARNING": 123,
+      "CRITICAL": 388
+    },
+    "pattern": {
+      "off": 587,
+      "steady": 511
+    },
+    "active_frames": 511,
+    "requested": {
+      "0.0": 587,
+      "0.25": 123,
+      "0.4": 388
+    },
+    "direction": {
+      "0": 587,
+      "-1": 511
+    },
+    "corridor": {
+      "0": 597,
+      "1": 501
+    },
+    "x_m": {
+      "n": 1098,
+      "min": -0.1474,
+      "median": -0.1432,
+      "max": -0.1384
+    },
+    "z_m": {
+      "n": 1098,
+      "min": 0.8244,
+      "median": 0.8311,
+      "max": 0.834
+    },
+    "distance_m": {
+      "n": 1098,
+      "min": 0.8365,
+      "median": 0.844,
+      "max": 0.8468
+    },
+    "odom_linear_mps": {
+      "n": 1098,
+      "min": -0.0085,
+      "median": 0.3604,
+      "max": 0.58
+    }
+  },
+  "note": "effect_duration_ms=5000。applied 0.15。体感なし。",
+  "physical_metric_verified": false,
+  "usable_for_ffb": false,
+  "published_to_ros": false
+}
