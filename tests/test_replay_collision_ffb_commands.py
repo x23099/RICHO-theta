@@ -3,16 +3,25 @@
 import csv
 import io
 import tarfile
+import unittest
 
 import pytest
 
-from replay_collision_ffb_commands import (
-    read_detection_rows,
-    select_detection_member,
-    summarize_replay,
-    validate_replay_settings,
-    write_results,
-)
+try:
+    from replay_collision_ffb_commands import (
+        read_detection_rows,
+        select_detection_member,
+        summarize_replay,
+        validate_replay_settings,
+        write_results,
+    )
+except ImportError as error:
+    # The replay module imports rclpy/oit_interfaces at module scope. When
+    # those ROS dependencies are unavailable, skip the module instead of
+    # failing the whole unittest discovery.
+    raise unittest.SkipTest(
+        f"ROS replay dependencies unavailable: {error}"
+    )
 
 
 def write_detections(path):
