@@ -1,0 +1,173 @@
+{
+  "schema": "ffb_field_run_summary_v1",
+  "date": "2026-12-02",
+  "condition": "B constdir bench",
+  "run": "r06",
+  "magnitude": 0.2,
+  "autocenter": 0,
+  "effect_duration_ms": 5000,
+  "archive": "ffb_B_constdir_r06_20261202_183657_494.tar.xz",
+  "status": {
+    "blocks": 1202,
+    "active_frames": 436,
+    "applied": {
+      "0.2": 436
+    },
+    "requested": {
+      "0.25": 27,
+      "0.4": 409
+    },
+    "pattern": {
+      "1": 436
+    },
+    "direction": {
+      "-1": 436
+    },
+    "reason": {
+      "ttc_warning": 27,
+      "ttc_critical": 409
+    },
+    "fault_true": 0,
+    "segments": [
+      {
+        "duration": 3.23,
+        "applied": [
+          0.2
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 1.36,
+        "applied": [
+          0.2
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 1.53,
+        "applied": [
+          0.2
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 1.77,
+        "applied": [
+          0.2
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 0.53,
+        "applied": [
+          0.2
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 2.9,
+        "applied": [
+          0.2
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 3.0,
+        "applied": [
+          0.2
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      }
+    ]
+  },
+  "detections": {
+    "rows": 1017,
+    "risk_levels": {
+      "CLEAR": 564,
+      "PATH": 15,
+      "WARNING": 27,
+      "CRITICAL": 411
+    },
+    "pattern": {
+      "off": 579,
+      "steady": 438
+    },
+    "active_frames": 438,
+    "requested": {
+      "0.0": 579,
+      "0.25": 27,
+      "0.4": 411
+    },
+    "direction": {
+      "0": 579,
+      "-1": 438
+    },
+    "corridor": {
+      "0": 590,
+      "1": 427
+    },
+    "x_m": {
+      "n": 1017,
+      "min": -0.1779,
+      "median": -0.1707,
+      "max": -0.1635
+    },
+    "z_m": {
+      "n": 1017,
+      "min": 0.8684,
+      "median": 0.8728,
+      "max": 0.8778
+    },
+    "distance_m": {
+      "n": 1017,
+      "min": 0.8841,
+      "median": 0.8891,
+      "max": 0.8943
+    },
+    "odom_linear_mps": {
+      "n": 1017,
+      "min": -0.1087,
+      "median": 0.5224,
+      "max": 0.5885
+    }
+  },
+  "note": "0.20は少し弱い。applied 0.20、box左、direction -1、fault 0。",
+  "physical_metric_verified": false,
+  "usable_for_ffb": false,
+  "published_to_ros": false
+}

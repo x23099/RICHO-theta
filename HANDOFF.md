@@ -1,8 +1,24 @@
 # コーン測距・FFB開発 引き継ぎ資料
 
-最新作業枠: **2026-12-01（学校・カメラ/Kobuki/G923）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
+最新作業枠: **2026-12-02（学校・カメラ/Kobuki/G923）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
 
-## 12/01最新：定常力の`direction=0`を特定、backend修正後も無反応でlevel/再生経路が残課題
+## 12/02最新：定常力が実機で動作、0.25 + autocenter 15で確定
+
+[日報](Daily_reports/2026-12-02_daily_report.md)・[実験索引](Experimental_results/2026-12-02/README.md)・[代表資料](Experimental_results/2026-12-02/report_assets/README.md)・[評定CSV](Experimental_results/2026-12-02/record_2026-12-02.csv)。前日commitは`837da97`（1201v2）。
+
+**核心：backendの定常力effectに`direction=0x4000`を入れて実機で動いた。** `direction=0`ではG923に定常力が出ない（12/01のraw testで特定）。`build_constant_effect`の`ff.Effect(..., 0, ...)`を`0x4000`へ変更。`build_periodic_effect`は元から`0x4000`で、振動が効いていた理由も説明できる。パッチを二重適用して`0x4000x4000`になる事故は修正済み。
+
+**実機run**（[代表資料](Experimental_results/2026-12-02/report_assets/README.md)）：r05（0.15、autocenter 0）は`applied=0.15`・active 424・fault 0で、箱左（x −0.17）のとき**右へ引かれる**初成功。r06（0.20）は少し弱い。r07（0.25）はちょうどよい。r08（0.25、autocenter 15）は強さ良好で、**CLEAR時のセンターリングも復活**。全run`fault=0`、`direction=-1`、`side_direction`・`continuous`・corridor内。
+
+**確定した符号と値**：`direction=-1` = 左切りを重くする（右向きトルク）、`constant_direction_sign=+1`。**0.25 + autocenter 15がベンチの確定値**。0.20は少し弱い。0.30は計画書§7の絶対上限0.25を超えるため今回は不要。**フィールドの`max_magnitude=0.05`は不変**。0.25はベンチ専用。
+
+**センターリング**：autocenter 0では曲がった状態で止まり、再起動しても戻らない（同じ`autocenter:=0`のため）。`autocenter:=15`でCLEAR時に戻る。定常力が効いている間は力が保持するので戻らない。戻るのはCLEAR時。
+
+**次（12/03）**：フィールド安全設計。`effect_duration_ms=120`、`_last_key`抑制を外し、**0.05**で動作確認。動けば計画書どおりの120ms/50msに戻す。動かなければdurationを500ms程度にし、watchdog 0.1sとセットで安全設計を更新。計画書に2026-12-02追記（0x4000、符号確定、0.25/autocenter 15、120ms/50msの再検討）。`ffb_follow.make_bump_constant_effect`も`direction=0`なので、bumpが出ない可能性。要確認。
+
+**環境メモ**：カメラPCの`oit_interfaces`は`/home/matunuc/ffb/install`。`source /home/matunuc/ffb/install/setup.bash`が必要。preflightのunit testsは11/18 frame-packet成果物ガード6件でFAILするため`--skip-tests`。`kobuki_launch_no_ffb.py`はローカルlaunchで、`ros2 launch ~/yopi_ws/kobuki_launch_no_ffb.py`のようにパス指定で起動する。
+
+## 12/01：定常力の`direction=0`を特定、backend修正後も無反応でlevel/再生経路が残課題
 
 [日報](Daily_reports/2026-12-01_daily_report.md)・[実験索引](Experimental_results/2026-12-01/README.md)・[代表資料](Experimental_results/2026-12-01/report_assets/README.md)・[評定CSV](Experimental_results/2026-12-01/record_2026-12-01.csv)。前日commitは`4386ffc`（1201v1、RUNBOOK/評定CSV）。
 

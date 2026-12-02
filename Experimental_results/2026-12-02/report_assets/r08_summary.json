@@ -1,0 +1,274 @@
+{
+  "schema": "ffb_field_run_summary_v1",
+  "date": "2026-12-02",
+  "condition": "B constdir bench",
+  "run": "r08",
+  "magnitude": 0.25,
+  "autocenter": 15,
+  "effect_duration_ms": 5000,
+  "archive": "ffb_B_constdir_r08_20261202_185430_920.tar.xz",
+  "status": {
+    "blocks": 1535,
+    "active_frames": 501,
+    "applied": {
+      "0.25": 500,
+      "0.15": 1
+    },
+    "requested": {
+      "0.25": 75,
+      "0.4": 425,
+      "0.15": 1
+    },
+    "pattern": {
+      "1": 482,
+      "2": 18,
+      "3": 1
+    },
+    "direction": {
+      "-1": 489,
+      "0": 12
+    },
+    "reason": {
+      "ttc_warning": 57,
+      "ttc_critical": 425,
+      "finite_warning_hold": 18,
+      "invalid_or_unknown_perception:cadence_single": 1
+    },
+    "fault_true": 0,
+    "segments": [
+      {
+        "duration": 2.87,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 0.23,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 0.3,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 0.3,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 0.24,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 3.06,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 2.06,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 0.16,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 1.87,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 1.06,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1",
+          "0"
+        ],
+        "pattern": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "duration": 1.0,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 1.84,
+        "applied": [
+          0.15,
+          0.25
+        ],
+        "direction": [
+          "-1",
+          "0"
+        ],
+        "pattern": [
+          "1",
+          "3"
+        ]
+      },
+      {
+        "duration": 1.07,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      },
+      {
+        "duration": 0.22,
+        "applied": [
+          0.25
+        ],
+        "direction": [
+          "-1"
+        ],
+        "pattern": [
+          "1"
+        ]
+      }
+    ]
+  },
+  "detections": {
+    "rows": 1395,
+    "risk_levels": {
+      "CLEAR": 868,
+      "PATH": 24,
+      "WARNING": 57,
+      "CRITICAL": 427,
+      "WARNING_HOLD": 18,
+      "UNKNOWN": 1
+    },
+    "pattern": {
+      "off": 892,
+      "steady": 484,
+      "steady_hold": 18,
+      "pulse": 1
+    },
+    "active_frames": 503,
+    "requested": {
+      "0.0": 892,
+      "0.25": 75,
+      "0.4": 427,
+      "0.15": 1
+    },
+    "direction": {
+      "0": 904,
+      "-1": 491
+    },
+    "corridor": {
+      "0": 913,
+      "1": 482
+    },
+    "x_m": {
+      "n": 1371,
+      "min": -0.812,
+      "median": -0.1743,
+      "max": -0.1635
+    },
+    "z_m": {
+      "n": 1371,
+      "min": 0.8518,
+      "median": 0.8764,
+      "max": 1.7332
+    },
+    "distance_m": {
+      "n": 1371,
+      "min": 0.8832,
+      "median": 0.8943,
+      "max": 1.914
+    },
+    "odom_linear_mps": {
+      "n": 1395,
+      "min": -0.0362,
+      "median": 0.5032,
+      "max": 0.597
+    }
+  },
+  "note": "autocenter 15 + 0.25で確定。applied 0.25、box左、direction -1、fault 0。CLEAR時のセンターリング復活、強さも問題なし。",
+  "physical_metric_verified": false,
+  "usable_for_ffb": false,
+  "published_to_ros": false
+}
