@@ -1,0 +1,5 @@
+run,magnitude,autocenter,applied,pattern,direction,active_status,active_detections,fault,risk_clear,risk_warning,risk_critical,risk_warning_hold,corridor_in,corridor_out,box_x_median,box_z_median,distance_median,speed_median,segment_count,segment_max_s
+r05,0.15,0,[0.15],['1'],['-1'],424,424,0,836,340,84,0,461,862,-0.1689,0.8702,0.8864,0.2452,9,2.79
+r06,0.2,0,[0.2],['1'],['-1'],436,438,0,564,27,411,0,427,590,-0.1707,0.8728,0.8891,0.5224,7,3.23
+r07,0.25,0,[0.25],['1'],['-1'],200,202,0,261,45,157,0,205,265,-0.1689,0.8702,0.8865,0.4275,2,3.47
+r08,0.25,15,"[0.15, 0.25]","['1', '2', '3']","['-1', '0']",501,503,0,868,57,427,18,482,913,-0.1743,0.8764,0.8943,0.5032,14,3.06

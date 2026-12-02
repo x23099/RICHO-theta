@@ -1,0 +1,122 @@
+[
+  {
+    "run": "r05",
+    "magnitude": 0.15,
+    "autocenter": 0,
+    "applied": [
+      0.15
+    ],
+    "pattern": [
+      "1"
+    ],
+    "direction": [
+      "-1"
+    ],
+    "active_status": 424,
+    "active_detections": 424,
+    "fault": 0,
+    "risk_clear": 836,
+    "risk_warning": 340,
+    "risk_critical": 84,
+    "risk_warning_hold": 0,
+    "corridor_in": 461,
+    "corridor_out": 862,
+    "box_x_median": -0.1689,
+    "box_z_median": 0.8702,
+    "distance_median": 0.8864,
+    "speed_median": 0.2452,
+    "segment_count": 9,
+    "segment_max_s": 2.79
+  },
+  {
+    "run": "r06",
+    "magnitude": 0.2,
+    "autocenter": 0,
+    "applied": [
+      0.2
+    ],
+    "pattern": [
+      "1"
+    ],
+    "direction": [
+      "-1"
+    ],
+    "active_status": 436,
+    "active_detections": 438,
+    "fault": 0,
+    "risk_clear": 564,
+    "risk_warning": 27,
+    "risk_critical": 411,
+    "risk_warning_hold": 0,
+    "corridor_in": 427,
+    "corridor_out": 590,
+    "box_x_median": -0.1707,
+    "box_z_median": 0.8728,
+    "distance_median": 0.8891,
+    "speed_median": 0.5224,
+    "segment_count": 7,
+    "segment_max_s": 3.23
+  },
+  {
+    "run": "r07",
+    "magnitude": 0.25,
+    "autocenter": 0,
+    "applied": [
+      0.25
+    ],
+    "pattern": [
+      "1"
+    ],
+    "direction": [
+      "-1"
+    ],
+    "active_status": 200,
+    "active_detections": 202,
+    "fault": 0,
+    "risk_clear": 261,
+    "risk_warning": 45,
+    "risk_critical": 157,
+    "risk_warning_hold": 0,
+    "corridor_in": 205,
+    "corridor_out": 265,
+    "box_x_median": -0.1689,
+    "box_z_median": 0.8702,
+    "distance_median": 0.8865,
+    "speed_median": 0.4275,
+    "segment_count": 2,
+    "segment_max_s": 3.47
+  },
+  {
+    "run": "r08",
+    "magnitude": 0.25,
+    "autocenter": 15,
+    "applied": [
+      0.15,
+      0.25
+    ],
+    "pattern": [
+      "1",
+      "2",
+      "3"
+    ],
+    "direction": [
+      "-1",
+      "0"
+    ],
+    "active_status": 501,
+    "active_detections": 503,
+    "fault": 0,
+    "risk_clear": 868,
+    "risk_warning": 57,
+    "risk_critical": 427,
+    "risk_warning_hold": 18,
+    "corridor_in": 482,
+    "corridor_out": 913,
+    "box_x_median": -0.1743,
+    "box_z_median": 0.8764,
+    "distance_median": 0.8943,
+    "speed_median": 0.5032,
+    "segment_count": 14,
+    "segment_max_s": 3.06
+  }
+]
