@@ -3,4 +3,4 @@ magnitude,applied_magnitude,strength_1to5,direction_clarity_1to5,residual_force,
 0.10,0.10,1,2,,,"mode A (120ms/50ms); pulsing; residual not re-reported"
 0.15,0.15,1,3,,,"mode A (120ms/50ms); pulsing; residual not re-reported"
 0.20,0.20,3,3,,,"mode A pulsing; 5000ms continuous r05; same strength; residual not re-reported"
-0.25,0.25,4,3,,,"mode A pulsing; 5000ms+4s replay r09 continuous within red; between-segment gaps are risk state"
+0.25,0.25,4,3,,,"0.25 adopted; mode A pulsing; 5000ms+4s replay r09 continuous within red; between-segment gaps are risk state"

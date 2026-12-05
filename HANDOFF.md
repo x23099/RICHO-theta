@@ -12,9 +12,9 @@
 
 **連続性の修正**：120msのeffectを50Hzで再uploadすると、毎回effectが止まりパルスになる。**5000ms + `_last_key`（4秒再play）**で赤区間内は連続（r09、0.25、active 219）。r08の「最初だけ引いて後は軽い」は、`effect_duration_ms=120`のまま4秒再playにしたため。**5000msへ戻して解消**。
 
-**最終ベンチ**：0.25 + autocenter 15 + `effect_duration_ms=5000` + 4秒再play。フィールド候補は0.20（安全余裕）または0.25（計画書の絶対上限）。区間間の0.2〜1.0秒はrisk状態（箱が経路外/通り過ぎ）。0.5秒ホールドは将来の候補。
+**最終ベンチ**：0.25 + autocenter 15 + `effect_duration_ms=5000` + 4秒再play。**0.25を採用**（強度の確定）。フィールドの`max_magnitude=0.05`は、安全レビューとコードガード変更が別途必要。区間間の0.2〜1.0秒はrisk状態（箱が経路外/通り過ぎ）。0.5秒ホールドは将来の候補。
 
-**次（12/06以降）**：フィールド安全レビュー（0.20/0.25、`INITIAL_HARDWARE_MAX_MAGNITUDE`の変更可否）。フィールド用は1000〜2000ms + 再play + watchdogを検討し、残留力/Ctrl-C/USB切断を再試験。計画書§7の120ms/50ms前提を訂正。問題なければ§9の実験設計へ。
+**次（12/06以降）**：0.25採用に伴う`INITIAL_HARDWARE_MAX_MAGNITUDE`の変更と安全レビュー。フィールド用は1000〜2000ms + 再play + watchdogを検討し、残留力/Ctrl-C/USB切断を再試験。計画書§7の120ms/50ms前提は訂正済み。問題なければ§9の実験設計へ。
 
 **環境メモ**：カメラPCの`oit_interfaces`は`/home/matunuc/ffb/install`。`source /home/matunuc/ffb/install/setup.bash`が必要。unit testsは12/02に5件をskip化したが、カメラPCでは1件のerrorが残るため`--skip-tests`で回避中。`kobuki_launch_no_ffb.py`はローカルlaunchで、`ros2 launch ~/yopi_ws/kobuki_launch_no_ffb.py`のようにパス指定で起動する。
 
