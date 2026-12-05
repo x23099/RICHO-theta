@@ -1,0 +1,170 @@
+{
+  "schema": "ffb_field_run_summary_v1",
+  "date": "2026-12-05",
+  "condition": "bench magnitude ladder",
+  "runs": [
+    {
+      "magnitude": 0.1,
+      "strength": 1,
+      "direction_clarity": 2,
+      "status": {
+        "blocks": 885,
+        "active_frames": 244,
+        "applied": {
+          "0.1": 244
+        },
+        "requested": {
+          "0.25": 158,
+          "0.4": 86
+        },
+        "pattern": {
+          "1": 244
+        },
+        "direction": {
+          "-1": 244
+        },
+        "fault_true": 0,
+        "segments": [
+          0.7,
+          2.47,
+          0.56,
+          3.6,
+          0.37,
+          0.23
+        ]
+      }
+    },
+    {
+      "magnitude": 0.15,
+      "strength": 1,
+      "direction_clarity": 3,
+      "status": {
+        "blocks": 759,
+        "active_frames": 339,
+        "applied": {
+          "0.15": 339
+        },
+        "requested": {
+          "0.25": 205,
+          "0.4": 134
+        },
+        "pattern": {
+          "1": 339
+        },
+        "direction": {
+          "-1": 339
+        },
+        "fault_true": 0,
+        "segments": [
+          8.24,
+          3.04
+        ]
+      }
+    },
+    {
+      "magnitude": 0.2,
+      "strength": 3,
+      "direction_clarity": 3,
+      "status": {
+        "blocks": 1290,
+        "active_frames": 693,
+        "applied": {
+          "0.2": 693
+        },
+        "requested": {
+          "0.25": 163,
+          "0.4": 530
+        },
+        "pattern": {
+          "1": 693
+        },
+        "direction": {
+          "-1": 693
+        },
+        "fault_true": 0,
+        "segments": [
+          0.67,
+          1.74,
+          11.93,
+          0.16,
+          0.07,
+          0.67,
+          0.94,
+          3.16,
+          3.24,
+          0.23
+        ]
+      }
+    },
+    {
+      "magnitude": 0.25,
+      "strength": 4,
+      "direction_clarity": 3,
+      "status": {
+        "blocks": 969,
+        "active_frames": 427,
+        "applied": {
+          "0.25": 427
+        },
+        "requested": {
+          "0.25": 141,
+          "0.4": 286
+        },
+        "pattern": {
+          "1": 427
+        },
+        "direction": {
+          "-1": 427
+        },
+        "fault_true": 0,
+        "segments": [
+          0.83,
+          1.77,
+          0.77,
+          0.54,
+          0.7,
+          0.07,
+          0.26,
+          0.07,
+          4.96,
+          0.8,
+          3.14
+        ]
+      }
+    },
+    {
+      "magnitude": 0.25,
+      "strength": 4,
+      "direction_clarity": 3,
+      "note": "5000ms + 4s replay; continuous within red",
+      "status": {
+        "blocks": 921,
+        "active_frames": 219,
+        "applied": {
+          "0.25": 219
+        },
+        "requested": {
+          "0.25": 8,
+          "0.4": 211
+        },
+        "pattern": {
+          "1": 219
+        },
+        "direction": {
+          "-1": 219
+        },
+        "fault_true": 0,
+        "segments": [
+          0.22,
+          3.8,
+          2.13,
+          1.0
+        ]
+      }
+    }
+  ],
+  "note": "0.10/0.15は弱い。0.20=3、0.25=4。120ms/50msはパルス、5000ms + 4s replayで赤区間内は連続。",
+  "physical_metric_verified": false,
+  "usable_for_ffb": false,
+  "published_to_ros": false
+}

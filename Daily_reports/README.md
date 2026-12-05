@@ -52,3 +52,4 @@
 | 2026-11-26 | [A/Bベンチ・continuous cadence・autocenter 15・0.15方向力不足の日報](2026-11-26_daily_report.md) |
 | 2026-12-01 | [G923定常力のdirection=0特定・backend修正後も無反応の日報](2026-12-01_daily_report.md) |
 | 2026-12-02 | [定常力が実機で動作・0.25+autocenter15で確定の日報](2026-12-02_daily_report.md) |
+| 2026-12-05 | [フィールド安全設計・強度ラダー・定常力の連続性修正の日報](2026-12-05_daily_report.md) |
