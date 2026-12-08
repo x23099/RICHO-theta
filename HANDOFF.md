@@ -1,8 +1,22 @@
 # コーン測距・FFB開発 引き継ぎ資料
 
-最新作業枠: **2026-12-05（学校・カメラ/Kobuki/G923）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
+最新作業枠: **2026-12-08（学校・カメラ/Kobuki/G923）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
 
-## 12/05最新：フィールド安全設計と強度ラダー、定常力の連続性を修正
+## 12/08最新：0.25のフィールド安全レビュー、challenge 0.1で連続、低速度フィールドで安全確認
+
+[日報](Daily_reports/2026-12-08_daily_report.md)・[実験索引](Experimental_results/2026-12-08/README.md)・[代表資料](Experimental_results/2026-12-08/report_assets/README.md)・[評定CSV](Experimental_results/2026-12-08/record_2026-12-08.csv)。前日commitは`4e61163`。
+
+**フェーズA（ベンチ0.25、5000ms + 4秒）**：r01（challenge 0.06）はfault 81（watchdog 59 / token 22）で68区間に断続。relayの`collision_ffb_challenge_max_age_sec`を0.06→**0.1**にしたr02は**fault 0**、5区間、最長**9.7秒**（8.0秒も）。0.25で連続、CLEAR/Ctrl-C/USBの**残留なし**。watchdog 0.2は上限で拒否、0.1で運用。
+
+**フェーズB（2000ms + 1.5秒）**：r03はfault 2（token）、連続。体感は5000ms + 4秒と同じ。差は**残留リスクの上限5秒→2秒**。2000ms + 1.5秒はフィールド候補。
+
+**フェーズC（低速度フィールド0.25、2000ms）**：r04はactive 1116、CRITICAL 240/205 frame、`direction=+1`（箱右 x +0.219）、意図しない操舵なし。fault 24（watchdog 21 / token 3）、33区間。速度中央0.198 m/s、距離0.89 m、TTC最小1.491秒で赤は短い（ユーザーは赤の判定を確認済み）。
+
+**決定**：**0.25をフィールド上限として採用**。`VERIFIED_HARDWARE_MAX_MAGNITUDE=0.25`、`INITIAL_HARDWARE_MAX_MAGNITUDE=0.25`。通常運用は`MAG=0.05`。relay challenge 0.1、`_last_key`再play 1.5、watchdog 0.1。固定スクリプトは[scripts/ffb/](scripts/ffb/README.md)。
+
+**次（12/09以降）**：**0.5秒ホールド**（riskの短い落ち0.1〜0.6秒を橋渡し、箱がcorridor内のときだけ保持）。watchdog/tokenの残り（r04で21+3）をrelay diagnosticsで確認。箱0.7〜0.8 mまたは0.3〜0.4 m/sでCRITICALを持続させ、0.25の連続性を再確認。計画書§9の実験設計へ。
+
+## 12/05：フィールド安全設計と強度ラダー、定常力の連続性を修正
 
 [日報](Daily_reports/2026-12-05_daily_report.md)・[実験索引](Experimental_results/2026-12-05/README.md)・[代表資料](Experimental_results/2026-12-05/report_assets/README.md)・[評定CSV](Experimental_results/2026-12-05/record_2026-12-05.csv)。前日commitは`b097261`。
 

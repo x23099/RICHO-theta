@@ -1,0 +1,291 @@
+{
+  "schema": "ffb_field_run_summary_v1",
+  "date": "2026-12-08",
+  "condition": "field safety review 0.25",
+  "runs": [
+    {
+      "run": "A-r01",
+      "duration_ms": 5000,
+      "status": {
+        "blocks": 1479,
+        "active_frames": 840,
+        "applied": {
+          "0.25": 840
+        },
+        "pattern": {
+          "1": 840
+        },
+        "direction": {
+          "1": 840
+        },
+        "fault_total": 81,
+        "fault_reasons": {
+          "invalid_request:expired_receiver_token": 7,
+          "invalid_request:unknown_receiver_token": 15,
+          "watchdog_timeout": 59
+        },
+        "segments": 68,
+        "segment_max_s": 1.73,
+        "segment_durations": [
+          0.31,
+          0.28,
+          1.08,
+          0.11,
+          0.05,
+          0.22,
+          0.0,
+          0.08,
+          0.29,
+          0.94,
+          0.46,
+          0.0,
+          0.4,
+          0.26,
+          0.19,
+          0.02,
+          0.04,
+          0.47,
+          0.1,
+          0.01,
+          0.53,
+          0.4,
+          0.33,
+          0.12,
+          0.22,
+          0.64,
+          0.16,
+          0.44,
+          0.26,
+          0.08,
+          1.11,
+          0.27,
+          0.06,
+          0.18,
+          0.0,
+          1.33,
+          0.6,
+          0.85,
+          0.2,
+          1.43,
+          0.41,
+          0.15,
+          0.62,
+          0.43,
+          0.03,
+          0.37,
+          0.0,
+          0.31,
+          0.67,
+          0.32,
+          0.2,
+          0.56,
+          0.76,
+          1.67,
+          1.67,
+          0.26,
+          0.18,
+          0.8,
+          0.77,
+          1.63,
+          0.1,
+          0.0,
+          0.03,
+          0.36,
+          1.73,
+          0.0,
+          0.72,
+          0.46
+        ]
+      },
+      "detections": {
+        "rows": 2652,
+        "risk_levels": {
+          "CLEAR": 839,
+          "PATH": 12,
+          "WARNING": 20,
+          "CRITICAL": 1781
+        },
+        "corridor": {
+          "0": 890,
+          "1": 1762
+        },
+        "box_x_median": 0.1547,
+        "speed_median": 0.5715
+      },
+      "note": "challenge 0.06のまま。watchdog 59/token 22で断続。"
+    },
+    {
+      "run": "A-r02",
+      "duration_ms": 5000,
+      "status": {
+        "blocks": 3440,
+        "active_frames": 622,
+        "applied": {
+          "0.25": 622
+        },
+        "pattern": {
+          "1": 622
+        },
+        "direction": {
+          "1": 622
+        },
+        "fault_total": 0,
+        "fault_reasons": {},
+        "segments": 5,
+        "segment_max_s": 9.7,
+        "segment_durations": [
+          0.18,
+          9.7,
+          0.06,
+          8.01,
+          2.77
+        ]
+      },
+      "detections": {
+        "rows": 900,
+        "risk_levels": {
+          "CLEAR": 262,
+          "PATH": 11,
+          "CRITICAL": 612,
+          "WARNING": 15
+        },
+        "corridor": {
+          "0": 276,
+          "1": 624
+        },
+        "box_x_median": 0.2437,
+        "speed_median": 0.5693
+      },
+      "note": "challenge 0.1でfault 0。9.7/8.0秒の連続。残留なし。"
+    },
+    {
+      "run": "B-r03",
+      "duration_ms": 2000,
+      "status": {
+        "blocks": 1337,
+        "active_frames": 359,
+        "applied": {
+          "0.25": 359
+        },
+        "pattern": {
+          "1": 359
+        },
+        "direction": {
+          "1": 359
+        },
+        "fault_total": 2,
+        "fault_reasons": {
+          "invalid_request:expired_receiver_token": 1,
+          "invalid_request:unknown_receiver_token": 1
+        },
+        "segments": 8,
+        "segment_max_s": 3.0,
+        "segment_durations": [
+          0.23,
+          2.44,
+          3.0,
+          1.56,
+          0.3,
+          2.02,
+          1.47,
+          1.03
+        ]
+      },
+      "detections": {
+        "rows": 667,
+        "risk_levels": {
+          "CLEAR": 287,
+          "PATH": 11,
+          "WARNING": 36,
+          "CRITICAL": 333
+        },
+        "corridor": {
+          "0": 312,
+          "1": 355
+        },
+        "box_x_median": 0.1969,
+        "speed_median": 0.5459
+      },
+      "note": "2000ms + 1.5秒。fault 2（token）。体感はAと同じ。"
+    },
+    {
+      "run": "C-r04",
+      "duration_ms": 2000,
+      "status": {
+        "blocks": 3169,
+        "active_frames": 1116,
+        "applied": {
+          "0.25": 1116
+        },
+        "pattern": {
+          "1": 1116
+        },
+        "direction": {
+          "1": 1116
+        },
+        "fault_total": 24,
+        "fault_reasons": {
+          "watchdog_timeout": 21,
+          "invalid_request:unknown_receiver_token": 3
+        },
+        "segments": 33,
+        "segment_max_s": 8.13,
+        "segment_durations": [
+          1.27,
+          0.63,
+          0.24,
+          0.24,
+          0.26,
+          0.26,
+          8.13,
+          0.12,
+          1.55,
+          0.25,
+          0.84,
+          1.29,
+          0.0,
+          0.13,
+          0.02,
+          0.91,
+          0.27,
+          0.0,
+          0.51,
+          2.29,
+          3.13,
+          1.16,
+          0.5,
+          1.4,
+          2.24,
+          1.35,
+          0.24,
+          4.8,
+          0.59,
+          0.68,
+          0.56,
+          0.2,
+          2.54
+        ]
+      },
+      "detections": {
+        "rows": 2615,
+        "risk_levels": {
+          "CLEAR": 1180,
+          "PATH": 168,
+          "WARNING": 1027,
+          "CRITICAL": 240
+        },
+        "corridor": {
+          "0": 1224,
+          "1": 1391
+        },
+        "box_x_median": 0.2194,
+        "speed_median": 0.1983
+      },
+      "note": "低速度フィールド。CRITICAL 205/240、active 1116。意図しない操舵なし。断続はrisk状態。"
+    }
+  ],
+  "decision": "0.25をフィールド上限として採用（通常運用は0.05）。断続はrisk状態とwatchdogが残課題。",
+  "physical_metric_verified": false,
+  "usable_for_ffb": false,
+  "published_to_ros": false
+}
