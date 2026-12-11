@@ -1,5 +1,7 @@
 # 2026-12-11 オフライン：0.5秒ホールドのconfigとテスト
 
+> 卒論本実験の設計は[EXPERIMENT_DESIGN.md](EXPERIMENT_DESIGN.md)。
+
 12/08の低速度フィールドで、赤区間が33個に分かれ、0.1〜0.6秒の短いgapが残った。
 原因はrisk状態のrelease（`outside_path_confirmation`、`not_approaching`、`ttc_safe`）が
 3 frame（30Hzで0.1秒）で確定すること。**releaseの確定を15 frame（0.5秒）に伸ばす**ことで、
