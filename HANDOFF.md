@@ -1,8 +1,18 @@
 # コーン測距・FFB開発 引き継ぎ資料
 
-最新作業枠: **2026-12-08（学校・カメラ/Kobuki/G923）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
+最新作業枠: **2026-12-11（オフライン）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
 
-## 12/08最新：0.25のフィールド安全レビュー、challenge 0.1で連続、低速度フィールドで安全確認
+## 12/11オフライン：0.5秒ホールドのconfigとテスト
+
+[実験メモ](Experimental_results/2026-12-11/README.md)。12/08の低速度フィールドで残った短いgap（0.1〜0.6秒）を橋渡しする。
+
+- `blue_collision_warning_clear_frames`を3→**15**（30Hzで0.5秒）。releaseの確定を0.5秒に伸ばす。コード変更なし。
+- config variant：`src/bird_eye_config_ttc_v12_ffb_reliability_hold05_20261211.json`（v12の当該値だけ15）。
+- テスト：`test_half_second_clear_frames_hold_brief_outside_path_drop`。CRITICAL→CLEARで14 frame保持、15 frameでCLEAR。全2350テストOK（skip 6）。
+- 次の実機：variantからB configを生成し、0.25・2000ms + 1.5秒・低速度で1〜2アプローチ。33区間の短いgapが減るか、`fault`（watchdog/token）も確認。
+- 注意：frame-based（30Hzで0.5秒）。`outside_path`/`not_approaching`/`ttc_safe`のrelease全般に適用され、箱が本当に経路外でも0.5秒残る。corridor内限定のholdは未実装。
+
+## 12/08：0.25のフィールド安全レビュー、challenge 0.1で連続、低速度フィールドで安全確認
 
 [日報](Daily_reports/2026-12-08_daily_report.md)・[実験索引](Experimental_results/2026-12-08/README.md)・[代表資料](Experimental_results/2026-12-08/report_assets/README.md)・[評定CSV](Experimental_results/2026-12-08/record_2026-12-08.csv)。前日commitは`4e61163`。
 

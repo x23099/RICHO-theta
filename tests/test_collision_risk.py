@@ -122,6 +122,31 @@ class CollisionRiskTest(unittest.TestCase):
         self.assertEqual(held["risk_level"], "WARNING_HOLD")
         self.assertEqual(unknown["risk_level"], "UNKNOWN")
 
+    def test_half_second_clear_frames_hold_brief_outside_path_drop(self):
+        # 15 frames at 30 Hz = 0.5 s.  The alert must survive a brief
+        # outside-path drop and release only after the hold expires.
+        hysteresis = CollisionRiskHysteresis(
+            warning_confirm_frames=1,
+            warning_clear_frames=15,
+        )
+        entered = hysteresis.update("CRITICAL", 0.0, True, True, True, 1.0)
+        self.assertEqual(entered["risk_level"], "CRITICAL")
+
+        for frame in range(1, 15):
+            held = hysteresis.update(
+                "CLEAR", frame / 30.0, True, True, False, None
+            )
+            self.assertEqual(held["risk_level"], "CRITICAL")
+            self.assertEqual(
+                held["state_reason"], "outside_path_confirmation"
+            )
+
+        cleared = hysteresis.update(
+            "CLEAR", 15 / 30.0, True, True, False, None
+        )
+        self.assertEqual(cleared["risk_level"], "CLEAR")
+        self.assertEqual(cleared["state_reason"], "outside_path_confirmed")
+
     def test_unknown_without_warning_history_does_not_create_warning(self):
         hysteresis = CollisionRiskHysteresis(
             warning_ttc_sec=4.6,
