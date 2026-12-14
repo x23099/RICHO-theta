@@ -83,7 +83,7 @@
     "collision_ffb_warning_magnitude": 0.25,
     "collision_ffb_critical_magnitude": 0.4,
     "collision_ffb_unknown_magnitude": 0.15,
-    "collision_ffb_cadence": "triple",
+    "collision_ffb_cadence": "continuous",
     "collision_ffb_cadence_duration_sec": 0.5,
     "collision_ffb_cadence_rate_hz": 30.0,
     "collision_ffb_unknown_pulse_duration_sec": 0.1,
