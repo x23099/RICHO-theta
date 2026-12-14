@@ -143,24 +143,23 @@ UIとrelayは**同じPC**で動かす（relayがintentのheader stampを0.1秒�
 
 ### 8.3 ベンチ手順
 
-1. 送信側: `start_theta_stream_rtc.sh --motion-native --receiver-ip <UI PC>`
-2. 受信UI（`--motion-distance`は既存の設定）に追加:
+コピペ用の起動順・パス・エラー対処は
+[CONE_FFB_RUNBOOK.md](CONE_FFB_RUNBOOK.md)に集約した。要点:
+
+1. 駆動 → adapter（`SOURCE=cone`）→ status → relay → **受信UI** → **映像送信**の順。
+   受信UIは送信より先に起動する（後だと映像が遅れる）。
+2. 受信UIの`--motion-distance`に追加:
    ```
    --cone-ffb-intent-dir recordings/2026-12-14/cone_publish_r01 \
    --cone-ffb-calibration Experimental_results/2026-11-23/cone_intent_eval_r01/live_calibration_r01.json \
    --cone-ffb-publish --cone-ffb-source cone
    ```
-3. relay（UIと同じPC・同じターミナル環境）:
+3. relay（UIと同じPC）:
    ```
-   $PY src/collision_ffb_relay.py --expected-source cone \
+   python3 src/collision_ffb_relay.py --expected-source cone \
      --intent-max-age-sec 0.1 --challenge-max-age-sec 0.1
    ```
-4. adapter（ハンコンPC）:
-   ```
-   SOURCE=cone BENCH=true MAG=0.25 DURATION=2000 bash ~/yopi_ws/start_adapter.sh
-   bash ~/yopi_ws/start_status.sh ~/ffb_status_20261214_cone.log
-   ```
-5. 車輪を浮かせ、低速度指令で車輪を回してodomを作る。コーンを1.0〜1.5 mの左右に置く。
+4. 車輪を浮かせ、低速度指令で車輪を回してodomを作る。コーンを1.0〜1.5 mの左右に置く。
 
 ### 8.4 判定
 

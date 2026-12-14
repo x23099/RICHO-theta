@@ -5,6 +5,8 @@
 
 ## ハンコンPC（hsr）: `~/yopi_ws/`
 
+受信UI・relay・adapter・G923は同じPC。リポジトリは**`~/yopi_ws/RICHO-theta`**（`~/theta_ws`は無い）。コーンFFBの起動順とエラー対処は[CONE_FFB_RUNBOOK.md](../../Experimental_results/2026-12-14/CONE_FFB_RUNBOOK.md)。
+
 ### 初回だけ
 
 ```bash

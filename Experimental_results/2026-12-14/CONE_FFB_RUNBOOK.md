@@ -1,0 +1,161 @@
+# コーンFFB 実機起動メモ（2026-12-14）
+
+今日の実機で確定した構成・起動順・エラー対処。**次回はこの順で起動する**。
+コーンが用意できず、publish経路の実機確認は未完了（§6）。
+
+## 1. 構成（今日の実測）
+
+| 役割 | PC | リポジトリ |
+|---|---|---|
+| 受信UI・relay・adapter・G923 | ハンコンPC（`hsr@hsr-Alienware-m16-R2`） | `~/yopi_ws/RICHO-theta` |
+| 映像送信 | カメラPC | `~/theta_ws` |
+
+- `ROS_DOMAIN_ID=88`（`env_ffb.sh`の既定）。
+- **ハンコンPCに`~/theta_ws`は無い。** 受信UIは`~/yopi_ws/RICHO-theta`で起動する。
+- 前回のUI起動実績（`~/.bash_history`）:
+  - `--motion-python /home/hsr/yopi_ws/RICHO-theta/yolo-env/bin/python3`
+  - `--motion-weights /home/hsr/Downloads/cone_distance_v03.pt`
+  - `--motion-profile .../motion_profile_r01.json`
+  - `--motion-target-roi 150 0 450 720`
+  - `--motion-experimental-rigid-mount`
+
+## 2. 起動順（重要）
+
+1. 駆動（`start_drive.sh`）
+2. adapter（`SOURCE=cone`）
+3. status
+4. relay（`--expected-source cone`）
+5. **受信UI**
+6. 映像送信（stream）
+
+- **受信UIは送信より先に起動する。** 受信が後になると映像が遅れる（今日の実機メモ）。
+- statusは**adapterの後**。先に起動するとトピック型が分からず失敗する（§4-1）。
+
+## 3. コマンド
+
+### 3.1 準備（1回だけ）
+
+```bash
+cd ~/yopi_ws/RICHO-theta
+git pull
+cp scripts/ffb/hand/start_adapter.sh ~/yopi_ws/start_adapter.sh
+chmod +x ~/yopi_ws/start_adapter.sh
+grep -n expected_source ~/yopi_ws/start_adapter.sh
+grep -c "cone-ffb-publish" src/driver_cone_ffb_intent_log.py
+```
+
+### 3.2 駆動
+
+```bash
+bash ~/yopi_ws/start_drive.sh
+```
+
+### 3.3 adapter（別ターミナル）
+
+```bash
+source ~/yopi_ws/env_ffb.sh
+SOURCE=cone BENCH=true MAG=0.25 DURATION=2000 bash ~/yopi_ws/start_adapter.sh
+```
+
+確認（さらに別ターミナル）:
+
+```bash
+ros2 node list | grep collision_ffb
+ros2 param get /collision_ffb_node expected_source
+```
+
+### 3.4 status
+
+```bash
+bash ~/yopi_ws/start_status.sh ~/ffb_status_$(date +%Y%m%d)_cone.log
+```
+
+### 3.5 relay（UIと同じPC）
+
+```bash
+cd ~/yopi_ws/RICHO-theta
+source ~/yopi_ws/env_ffb.sh
+python3 src/collision_ffb_relay.py --expected-source cone \
+  --intent-max-age-sec 0.1 --challenge-max-age-sec 0.1
+```
+
+UIと同時に使うなら、UIのターミナルでバックグラウンド起動して終了時に止める:
+
+```bash
+python3 src/collision_ffb_relay.py --expected-source cone \
+  --intent-max-age-sec 0.1 --challenge-max-age-sec 0.1 \
+  > ~/relay_cone.log 2>&1 &
+RELAY_PID=$!
+```
+
+### 3.6 受信UI（乾式）
+
+```bash
+cd ~/yopi_ws/RICHO-theta
+source ~/yopi_ws/env_ffb.sh
+export THETA_UI_PYTHON="$(command -v python3)"
+export THETA_YELLOW_S_MIN=170
+GPU_PY=$HOME/yopi_ws/RICHO-theta/yolo-env/bin/python3
+WEIGHTS=$HOME/Downloads/cone_distance_v03.pt
+ls -l "$GPU_PY" "$WEIGHTS"
+```
+
+`ls`が通ってから、**1行**で:
+
+```bash
+bash src/start_theta_receive_rtc.sh --motion-distance --motion-python "$GPU_PY" --motion-weights "$WEIGHTS" --motion-profile Experimental_results/2026-11-09/cone_motion_evaluation_r01/prepared_r01/motion_profile_r01.json --motion-output-dir recordings/2026-12-14/cone_motion_live_r01 --motion-target-roi 150 0 450 720 --motion-experimental-rigid-mount --cone-ffb-intent-dir recordings/2026-12-14/cone_intent_live_r01 --cone-ffb-calibration Experimental_results/2026-11-23/cone_intent_eval_r01/live_calibration_r01.json
+```
+
+### 3.7 受信UI（ベンチ、publishあり）
+
+§3.6の末尾に2つ足す。ディレクトリは新規（`_r02`など）。
+
+```
+--cone-ffb-publish --cone-ffb-source cone
+```
+
+`env_ffb.sh`をsourceした状態で起動すること（`oit_interfaces`が無いと
+`Cone FFB publish startup failed`で終了する）。
+
+### 3.8 映像送信（最後）
+
+```bash
+cd ~/theta_ws
+bash src/start_theta_stream_rtc.sh --motion-native --receiver-ip <ハンコンPCのIP>
+```
+
+## 4. 今日出たエラーと対処
+
+| # | 症状 | 原因 | 対処 |
+|---|---|---|---|
+| 1 | `Could not determine the type for the passed topic` | adapter停止中にstatus開始 | adapter→statusの順。2〜3秒待って再実行 |
+| 2 | `another force-feedback writer already owns /tmp/oit-g923-ffb-writer.lock` | 旧adapterが残っている | `pkill -INT -f collision_ffb_node` → `ros2 node list`で消えたのを確認してから起動 |
+| 3 | `expected_source`が`bird_eye` | スクリプト更新前のプロセスが動いている | スクリプトを`cp`した後に**adapterを再起動**し、`ros2 param get`で`cone`を確認 |
+| 4 | `/collision_ffb_intent_relay`が`pkill`しても消えない | 別ホスト（カメラPC）のrelay。`ps`に出ない | カメラPCで`pkill -INT -f run_field_experiment`、`pkill -INT -f collision_ffb_relay` |
+| 5 | `bash: src/start_theta_receive_rtc.sh: No such file or directory` | cwdが`~/yopi_ws` | `cd ~/yopi_ws/RICHO-theta` |
+| 6 | `no_candidate`、`CONE INTENT ... not_evaluated` | コーンがROI外／色がオレンジ／2.0 m超 | 画面中央（native x=150〜450）・1.0〜1.5 mに**黄色**コーン。カメラは動かさない |
+| 7 | 複数行ペーストが崩れる | バックスラッシュ継続が混ざる | UIは1行コマンドで貼る |
+| 8 | 新しい端末で`$GPU_PY`等が空 | exportは端末ごと | `env_ffb.sh`のsourceとexportをやり直す |
+| 9 | `pkill -f collision_ffb_relay`が効かない | ノード名は`collision_ffb_intent_relay` | `pkill -INT -f collision_ffb_intent_relay`（同一ホストの場合） |
+
+## 5. 確認
+
+- `ros2 node list | grep collision_ffb` → `/collision_ffb_node`のみ（relayは§3.5の1つだけ）
+- `ros2 param get /collision_ffb_node expected_source` → `cone`
+- statusに`applied_magnitude`などのブロックが流れる
+- UIの距離欄が`no_candidate`から距離表示に変わる
+
+## 6. 今日の結果（2026-12-14）
+
+- 受信UIは起動し、映像表示まで確認。
+- コーンを用意できず、`no_candidate`のまま。`CONE INTENT`は`not_evaluated`。
+- コーンpublish経路（`--cone-ffb-publish`）の実機確認は**次回**。
+- 青箱N/M/Bパイロットは[README.md](README.md)のとおり完了（Bは成立、指標に課題）。
+
+## 7. 注意
+
+- 0.25はフィールド承認済み。ベンチは車輪を浮かせる。
+- `--cone-ffb-publish`は確定intentのみ出力。中央（|left|≤0.05）は無出力。
+- 0.5秒ホールドと0.5秒staleはブリッジ側。
+- カメラを動かしたら横位置の再校正が必要。
+- 強度は0.25で一定（WARNING/CRITICALの要求はクランプ）。
