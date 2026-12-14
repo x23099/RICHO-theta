@@ -30,6 +30,8 @@
 
 - **受信UIは送信より先に起動する。** 受信が後になると映像が遅れる（今日の実機メモ）。
 - statusは**adapterの後**。先に起動するとトピック型が分からず失敗する（§4-1）。
+- 起動前に`ros2 node list | grep collision_ffb`で古い`/collision_ffb_node`・
+  `/collision_ffb_intent_relay`が残っていないこと（§4-2, §4-4）。
 
 ## 3. コマンド
 
@@ -90,6 +92,10 @@ RELAY_PID=$!
 
 ### 3.6 受信UI（乾式）
 
+**記録ディレクトリは毎回新規**。`recordings/2026-12-14/cone_motion_live_r01`と
+`cone_intent_live_r01`は12/14で使用済みなので、次回は`_r02`などにする
+（既存ディレクトリがあると起動が拒否される）。
+
 ```bash
 cd ~/yopi_ws/RICHO-theta
 source ~/yopi_ws/env_ffb.sh
@@ -100,15 +106,15 @@ WEIGHTS=$HOME/Downloads/cone_distance_v03.pt
 ls -l "$GPU_PY" "$WEIGHTS"
 ```
 
-`ls`が通ってから、**1行**で:
+`ls`が通ってから、**1行**で（ディレクトリ名は新規のものに置換）:
 
 ```bash
-bash src/start_theta_receive_rtc.sh --motion-distance --motion-python "$GPU_PY" --motion-weights "$WEIGHTS" --motion-profile Experimental_results/2026-11-09/cone_motion_evaluation_r01/prepared_r01/motion_profile_r01.json --motion-output-dir recordings/2026-12-14/cone_motion_live_r01 --motion-target-roi 150 0 450 720 --motion-experimental-rigid-mount --cone-ffb-intent-dir recordings/2026-12-14/cone_intent_live_r01 --cone-ffb-calibration Experimental_results/2026-11-23/cone_intent_eval_r01/live_calibration_r01.json
+bash src/start_theta_receive_rtc.sh --motion-distance --motion-python "$GPU_PY" --motion-weights "$WEIGHTS" --motion-profile Experimental_results/2026-11-09/cone_motion_evaluation_r01/prepared_r01/motion_profile_r01.json --motion-output-dir recordings/2026-12-14/cone_motion_live_r02 --motion-target-roi 150 0 450 720 --motion-experimental-rigid-mount --cone-ffb-intent-dir recordings/2026-12-14/cone_intent_live_r02 --cone-ffb-calibration Experimental_results/2026-11-23/cone_intent_eval_r01/live_calibration_r01.json
 ```
 
 ### 3.7 受信UI（ベンチ、publishあり）
 
-§3.6の末尾に2つ足す。ディレクトリは新規（`_r02`など）。
+§3.6の末尾に2つ足す。ディレクトリはさらに新規（`_r03`など）。
 
 ```
 --cone-ffb-publish --cone-ffb-source cone
@@ -159,3 +165,12 @@ bash src/start_theta_stream_rtc.sh --motion-native --receiver-ip <ハンコンPC
 - 0.5秒ホールドと0.5秒staleはブリッジ側。
 - カメラを動かしたら横位置の再校正が必要。
 - 強度は0.25で一定（WARNING/CRITICALの要求はクランプ）。
+
+## 8. 終了時の片付け
+
+1. 受信UI: ウィンドウを閉じる（`cone_ffb_intent_summary.json`が書かれる）
+2. relay: `kill $RELAY_PID`（バックグラウンド起動した場合）
+3. adapter: `Ctrl-C`
+4. status: `Ctrl-C`
+5. カメラPC: `ros2 node list | grep collision_ffb`が空であること。
+   残っていれば`run_field_experiment`/`collision_ffb_relay`/`bird_eye.py`を止める（§4-4）
