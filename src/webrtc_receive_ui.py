@@ -2824,6 +2824,32 @@ def main():
 
     rclpy.init()
 
+    if getattr(args, 'cone_ffb_publish', False):
+        from collision_ffb_publisher import CollisionFfbPublisherBridge
+        from cone_ffb_publish_bridge import ConeFfbPublishBridge
+        try:
+            args.cone_ffb_publisher = CollisionFfbPublisherBridge(
+                topic='/collision/ffb_intent',
+                source=str(args.cone_ffb_source),
+                cadence='continuous',
+                cadence_duration_sec=0.5,
+                cadence_rate_hz=30.0,
+                # The relay owns the challenge handshake (same split as bird_eye).
+                freshness_mode='clock',
+                node_name='cone_collision_ffb',
+            )
+            args.cone_ffb_intent.attach_bridge(
+                ConeFfbPublishBridge(args.cone_ffb_publisher.publish_risk))
+            logger.info("Cone FFB publish enabled: source=%s topic=/collision/ffb_intent",
+                        args.cone_ffb_source)
+        except Exception as error:
+            logger.error("Cone FFB publish startup failed: %s", error)
+            try:
+                rclpy.shutdown()
+            except Exception:
+                pass
+            raise SystemExit(1)
+
     window = ThetaDriverUI(args)
     window.show()
 
@@ -2858,6 +2884,12 @@ def main():
                 args.motion_controller.close()
             except Exception as error:
                 logger.error("Motion observer shutdown incomplete: %s", error)
+        cone_publisher = getattr(args, 'cone_ffb_publisher', None)
+        if cone_publisher is not None:
+            try:
+                cone_publisher.close()  # Publishes CLEAR, then destroys the node.
+            except Exception as error:
+                logger.error("Cone FFB publisher shutdown incomplete: %s", error)
         try:
             rclpy.shutdown()
         except Exception:

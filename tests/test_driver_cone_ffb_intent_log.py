@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from driver_cone_ffb_intent_log import (ConeFfbIntentRecorder, add_cone_intent_arguments,
                                         load_calibration, recorder_from_args)
+from cone_ffb_publish_bridge import ConeFfbPublishBridge
 
 SESSION = 'a' * 32
 CAL = dict(schema='lateral_calibration_table_v1', distances=[1.0, 1.5, 2.0],
@@ -136,6 +137,48 @@ class RecorderTests(unittest.TestCase):
             self.feed(unit, frame)
         self.assertIn('CONFIRMED', unit.last_text())
         self.assertIn('dir=-1', unit.last_text())
+
+    def test_publish_bridge_marks_records_and_summary(self):
+        unit = self.recorder()
+        calls = []
+
+        def publish(risk, *, direction=0, measurement_valid=None):
+            calls.append((risk, direction, measurement_valid))
+            active = risk in ('WARNING', 'CRITICAL')
+            return dict(collision_ffb_risk_level=risk,
+                        collision_ffb_direction=direction if active else 0,
+                        collision_ffb_active=1 if active else 0,
+                        collision_ffb_requested_magnitude=0.25 if active else 0.0,
+                        collision_ffb_publish_success=1,
+                        collision_ffb_reason='synthetic',
+                        collision_ffb_publish_error='')
+
+        unit.attach_bridge(ConeFfbPublishBridge(publish, hold_sec=0.5,
+                                                stale_sec=0.9))
+        with self.assertRaises(ValueError):
+            unit.attach_bridge(ConeFfbPublishBridge(publish))
+        for frame in (1, 2, 3):
+            self.feed(unit, frame)
+        unit.request_stop()
+
+        lines = [json.loads(line) for line in
+                 (self.directory / 'cone_ffb_intent.jsonl').read_text().splitlines()]
+        self.assertEqual(len(lines), 3)
+        self.assertTrue(all(row['published_to_ros'] and not row['dry_run']
+                            and not row['control_authority'] for row in lines))
+        self.assertEqual(lines[-1]['published_risk_level'], 'WARNING')
+        self.assertEqual(lines[-1]['published_direction'], -1)
+        self.assertTrue(lines[-1]['publish_success'])
+        self.assertEqual(calls[-1], ('WARNING', -1, True))
+
+        summary = json.loads((self.directory / 'cone_ffb_intent_summary.json').read_text())
+        self.assertFalse(summary['dry_run'])
+        self.assertTrue(summary['published_to_ros'])
+        self.assertEqual(summary['publish_calls'], 3)
+        self.assertEqual(summary['publish_failures'], 0)
+        self.assertEqual(summary['hold_publishes'], 0)
+        self.assertEqual(summary['last_publish']['published_risk_level'], 'WARNING')
+        self.assertIn('CONE FFB', unit.last_text())
 
 
 class ArgumentTests(unittest.TestCase):

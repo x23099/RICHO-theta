@@ -361,6 +361,7 @@ class CollisionFfbPublisherBridge:
         challenge_max_age_sec=0.1,
         challenge_recovery_sec=0.1,
         *,
+        node_name="bird_eye_collision_ffb",
         monotonic_clock=time.monotonic,
         ros_api=None,
         message_type=None,
@@ -450,7 +451,7 @@ class CollisionFfbPublisherBridge:
         try:
             if self._owns_rclpy:
                 self._ros.init(args=None)
-            self.node = self._ros.create_node("bird_eye_collision_ffb")
+            self.node = self._ros.create_node(node_name)
             publisher_qos = (
                 qos_profile
                 if qos_profile is not None

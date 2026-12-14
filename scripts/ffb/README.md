@@ -88,6 +88,7 @@ source ~/theta_ws/env_camera.sh
 | `BENCH` | true | `bench_mode`。フィールドはfalse |
 | `AUTOCENTER` | 15 | デバイスautocenter |
 | `SIGN` | 1.0 | `constant_direction_sign`（+1でbox左→右引き） |
+| `SOURCE` | bird_eye | `expected_source`。コーンFFBでは`cone`（relayも同じ値にする） |
 | `ROOT` | 2026-12-08/field_safety_r01 | カメラの記録先 |
 | `LABEL` | ffb_B_field_safety_r01 | 実験ラベル |
 
@@ -97,6 +98,17 @@ source ~/theta_ws/env_camera.sh
 - フィールドの通常上限は0.05。`MAG=0.25`は安全レビュー用の明示指定。
 - `BENCH=true`のままフィールドを走らせない。
 - 0.30以上は計画書の絶対上限を超えるため行わない。
+
+## コーンFFB（publish、ベンチ）
+
+UIの`--cone-ffb-publish`で、確定したコーンintentを`/collision/ffb_intent`へ出す。
+`--cone-ffb-intent-dir`と`--cone-ffb-calibration`が必須。
+
+- **sourceは3者で揃える**: UI `--cone-ffb-source cone`、relay `--expected-source cone`、adapter `SOURCE=cone`。不一致は`unexpected_intent_source`で捨てられる。
+- **UIとrelayは同じPC**で動かす。intentのheader stampをrelayが`intent_max_age_sec 0.1`で判定するため。
+- 3連続一致が未確定、または中央（|left|≤0.05）はCLEAR（方向なし）。
+- 0.5秒ホールドはブリッジ側（`hold_sec=0.5`）。コーンは青箱の`warning_clear_frames`を使わない。
+- 失敗時はUIのJSONLに`publish_error`、statusはadapter側で確認する。
 
 ## 注意
 

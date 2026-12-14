@@ -102,4 +102,76 @@ Mも同様に0.05で一定。つまり現状のBは「提示の有無＋左右�
 - **B（0.25、continuous、2000 ms+1.5 s、clear_frames 15）は実機で成立**。連続・正しい左右・fault 0・不快感なし。
 - M（現行triple 0.05）も不快ではなく、弱い警報として成立。
 - ただし**計測指標は今回のタスクでは検証できていない**。本実験前に§6の修正が必要。
-- 青箱は方法検証用。本筋のコーンは未接続（`driver_cone_ffb_intent.py`はoffline、`webrtc_receive_ui`はdry-runのみ）。
+- 青箱は方法検証用。本筋のコーンはこれまで未接続だった（§8でpublish経路を追加）。
+
+## 8. コーンFFBのpublish経路（2026-12-14 実装）
+
+コーンのintentは計算できていたが、`/collision/ffb_intent`へ出ていなかった。今回その経路を追加した。
+
+### 8.1 実装
+
+- [`src/cone_ffb_publish_bridge.py`](../../src/cone_ffb_publish_bridge.py)
+  - 確定（`confirmed`）かつ方向ありのWARNING/CRITICALだけ力を出す。
+  - 消えた後**0.5秒ホールド**（`hold_sec`）。青箱の`clear_frames=15`と同じ考え方。
+  - 新しいmotion結果が**0.5秒**来なければCLEAR（映像停止で力が残らない）。
+  - UI cadence（24Hz）で毎回publish。adapterのwatchdog 0.1秒を満たすため。
+- [`src/driver_cone_ffb_intent_log.py`](../../src/driver_cone_ffb_intent_log.py)
+  - `--cone-ffb-publish`、`--cone-ffb-source`（既定`cone`）。
+  - ブリッジ接続時はJSONLに`published_risk_level`/`published_direction`/`publish_success`/`publish_error`/`hold_active`を追記し、`dry_run=false`、`published_to_ros=true`にする。
+  - summaryに`publish_calls`/`publish_failures`/`hold_publishes`/`last_publish`。
+- [`src/webrtc_receive_ui.py`](../../src/webrtc_receive_ui.py)
+  - `rclpy.init()`後に`CollisionFfbPublisherBridge`（`source=cone`、`freshness_mode=clock`、node `cone_collision_ffb`）を作り、ブリッジを接続。
+  - 終了時にCLEARをpublishしてnodeを破棄。
+- [`src/collision_ffb_publisher.py`](../../src/collision_ffb_publisher.py)
+  - `node_name`引数を追加（既定は従来の`bird_eye_collision_ffb`）。
+- [`scripts/ffb/hand/start_adapter.sh`](../../scripts/ffb/hand/start_adapter.sh)
+  - `SOURCE`（既定`bird_eye`）を`expected_source`へ渡す。
+
+テスト: ブリッジ9件、recorder 12件、publisher/relayの既存テスト。
+
+### 8.2 sourceを3者で揃える
+
+`relay`と`adapter`は`expected_source`が違うintentを`unexpected_intent_source`で捨てる。
+
+| 場所 | 設定 |
+|---|---|
+| UI | `--cone-ffb-publish --cone-ffb-source cone` |
+| relay | `--expected-source cone` |
+| adapter | `SOURCE=cone` |
+
+UIとrelayは**同じPC**で動かす（relayがintentのheader stampを0.1秒で判定するため）。
+
+### 8.3 ベンチ手順
+
+1. 送信側: `start_theta_stream_rtc.sh --motion-native --receiver-ip <UI PC>`
+2. 受信UI（`--motion-distance`は既存の設定）に追加:
+   ```
+   --cone-ffb-intent-dir recordings/2026-12-14/cone_publish_r01 \
+   --cone-ffb-calibration Experimental_results/2026-11-23/cone_intent_eval_r01/live_calibration_r01.json \
+   --cone-ffb-publish --cone-ffb-source cone
+   ```
+3. relay（UIと同じPC・同じターミナル環境）:
+   ```
+   $PY src/collision_ffb_relay.py --expected-source cone \
+     --intent-max-age-sec 0.1 --challenge-max-age-sec 0.1
+   ```
+4. adapter（ハンコンPC）:
+   ```
+   SOURCE=cone BENCH=true MAG=0.25 DURATION=2000 bash ~/yopi_ws/start_adapter.sh
+   bash ~/yopi_ws/start_status.sh ~/ffb_status_20261214_cone.log
+   ```
+5. 車輪を浮かせ、低速度指令で車輪を回してodomを作る。コーンを1.0〜1.5 mの左右に置く。
+
+### 8.4 判定
+
+- JSONL: `published_risk_level`がWARNING/CRITICAL、`published_direction`がコーン左-1/右+1、`publish_success=true`。
+- status: `applied_magnitude=0.25`、`direction`一致、`fault`が増えない。
+- コーンを中央（|left|≤0.05）に置くと**無出力**（設計どおり）。
+- 3連続未確定の間は無出力。確定までの遅延を測る。
+
+### 8.5 制約（次回）
+
+- 強度は0.25クランプで一定。距離で強弱を付けるならWARNING/CRITICALの段階化が別途必要。
+- 校正は取付依存。カメラを動かしたら再校正。
+- 低速度では2.0 mがPATH（TTC>4 s）。距離閾値か速度を設計で決める。
+

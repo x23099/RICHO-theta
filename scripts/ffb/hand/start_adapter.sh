@@ -6,6 +6,7 @@ DURATION="${DURATION:-5000}"
 BENCH="${BENCH:-true}"
 AUTOCENTER="${AUTOCENTER:-15}"
 SIGN="${SIGN:-1.0}"
+SOURCE="${SOURCE:-bird_eye}"
 
 ffset "$G923_EVENT" -g 100 -a "$AUTOCENTER"
 
@@ -24,5 +25,6 @@ exec ros2 run oit collision_ffb_node --ros-args \
   -p challenge_max_age_sec:=0.1 \
   -p challenge_rate_hz:=50.0 \
   -p watchdog_timeout_sec:=0.1 \
+  -p expected_source:="$SOURCE" \
   -p device_path:="$G923_EVENT" \
   -p effect_duration_ms:="$DURATION"

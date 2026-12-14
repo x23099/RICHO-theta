@@ -14,7 +14,8 @@
 - **指標の問題**: 接近自体が箱側への旋回で、絶対値版の危険方向操作率は6/6。Δyaw（警告前0.5秒→後0.5秒）を主要指標に変更。
 - **強度の問題**: warning 0.25 / critical 0.40 が両方0.25にクランプされ、強度で危険度を伝えていない。
 - 設定不一致: `challenge_max_age_sec`が実機0.06（設計0.1）。本実験前に0.1へ。
-- 位置づけ: 青箱は代理物体、本筋はコーン。コーンFFBは未接続（intentはoffline、UIはdry-runのみ）。
+- **コーンpublish経路を実装**（`src/cone_ffb_publish_bridge.py`、UIの`--cone-ffb-publish`）。確定intentのみ、0.5秒ホールド、0.5秒staleでCLEAR、24Hz再publish。sourceは`cone`でrelay/adapterも揃える。テスト2360 OK（skip 6）。実機ベンチはこれから。
+- 位置づけ: 青箱は代理物体、本筋はコーン。コーンは検出・intent・publishまで接続、実機FFBは未検証。
 
 ## 12/11オフライン：0.5秒ホールドのconfigとテスト
 
