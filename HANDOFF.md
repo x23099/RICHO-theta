@@ -1,6 +1,20 @@
 # コーン測距・FFB開発 引き継ぎ資料
 
-最新作業枠: **2026-12-11（オフライン）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
+最新作業枠: **2026-12-14（学校・カメラ/Kobuki/G923）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
+
+## 12/14：青箱N/M/Bパイロットr01（1名・方法検証）とB方式の確定
+
+[実験メモ](Experimental_results/2026-12-14/README.md)・[試行CSV](Experimental_results/2026-12-14/pilot_r01_trials.csv)・[評定CSV](Experimental_results/2026-12-14/pilot_r01_ratings.csv)。解析は`Experimental_results/2026-12-14/summarize_pilot.py`。
+
+- **B（0.25、continuous、2000ms+1.5s、clear_frames 15）は成立**。status: applied 0.25、2区間1.33/1.84秒の連続、directionは箱左-1/右+1、fault 0（78.5秒）。「がががっ」なし。
+- M（現行triple 0.05、clear_frames 3）: applied 0.05、20 frame、6バースト0.04〜0.18秒、fault 0（132.3秒）。弱いが不快ではない。
+- N: adapterなしで物理力0。**`detections.csv`の`collision_ffb_active`はintentであり物理力ではない**（Nも103 frame active）。
+- 主観（1名）: 不快感 N1/M1/B1、距離感の把握性 N1/M2/B5。Bが最良。
+- 幾何: 警告z 1.0〜1.2 m、停止z 0.78〜0.84 m、警告→停止1.2〜1.7秒。条件間で同等。
+- **指標の問題**: 接近自体が箱側への旋回で、絶対値版の危険方向操作率は6/6。Δyaw（警告前0.5秒→後0.5秒）を主要指標に変更。
+- **強度の問題**: warning 0.25 / critical 0.40 が両方0.25にクランプされ、強度で危険度を伝えていない。
+- 設定不一致: `challenge_max_age_sec`が実機0.06（設計0.1）。本実験前に0.1へ。
+- 位置づけ: 青箱は代理物体、本筋はコーン。コーンFFBは未接続（intentはoffline、UIはdry-runのみ）。
 
 ## 12/11オフライン：0.5秒ホールドのconfigとテスト
 
