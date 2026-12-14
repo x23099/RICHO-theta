@@ -1,0 +1,7 @@
+run,status_log,duration_s,active_frames,applied_magnitude,patterns,directions,segment_count,segments_s,fault_frames,fault_reasons,note
+B_hold_r01,ffb_status_20261214_hold.log,34.1,31,0.25,1,1,10,0.07;0.15;0.05;0.07;0.10;0.07;0.04;0.10;0.03;0.07,0,,bench、hold05だがcadence=triple。3発で止まる
+B_hold_r02,ffb_status_20261214_hold02.log,45.4,397,0.25,1;2,1,5,0.10;3.06;3.34;2.95;4.48,1,watchdog_timeout:1,bench、cadence=continuousに修正後。連続
+M_continuous_005,ffb_status_20261214_m005.log,39.3,700,0.05,1,0,2,22.22;2.67,1,watchdog_timeout:1,bench、continuous 0.05。連続振動で不快
+M_field_triple,ffb_status_20261214_mfield.log,41.6,65,0.05,1,0,20,0.07;0.10;0.09;0.02;0.10;0.07;0.07;0.10;0.06;0.05;0.10;0.13;0.07;0.06;0.09;0.07;0.06;0.10;0.04;0.07,0,,bench、現行triple 0.05
+Pilot_M,ffb_status_20261214_NMB_M.log,132.3,20,0.05,1,0,6,0.11;0.08;0.04;0.18;0.07;0.07,0,,field、triple 0.05、2試行
+Pilot_B,ffb_status_20261214_NMB_B.log,78.5,89,0.25,1,-1;1,2,1.33;1.84,0,,field、continuous 0.25、2試行
