@@ -1,0 +1,3 @@
+run,status_log,blocks,start,end,active_frames,applied_magnitudes,requested_magnitudes,directions,reasons,fault_blocks,segment_count,longest_segment_s
+bench,ffb_status_20261216_cone.log,36208,17:04:18.755,17:28:27.163,3518,0.25,0.25;0.40,-1;1,ttc_warning:2669;ttc_critical:849,0,23,18.08
+field,ffb_status_20261216_cone_field.log,2967,18:13:48.255,18:15:46.895,105,0.25,0.25,-1;1,ttc_warning:105,0,2,2.32

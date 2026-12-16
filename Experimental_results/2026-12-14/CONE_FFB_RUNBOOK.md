@@ -174,3 +174,20 @@ bash src/start_theta_stream_rtc.sh --motion-native --receiver-ip <ハンコンPC
 4. status: `Ctrl-C`
 5. カメラPC: `ros2 node list | grep collision_ffb`が空であること。
    残っていれば`run_field_experiment`/`collision_ffb_relay`/`bird_eye.py`を止める（§4-4）
+
+## 9. 2026-12-16 実機で追加になった注意
+
+実機検証の結果は[2026-12-16/README.md](../2026-12-16/README.md)。
+ベンチ（左右・中央・CRITICAL・HOLD）と低速フィールド（左1.80秒/右2.32秒、applied 0.25、fault 0）は成立。
+
+- **ROI内は候補1本だけ**にする。背景の黄色コーン・オレンジ機材が入ると
+  `ambiguous_front_cones`で距離が保留され、無出力になる（`RANGE EXPERIMENT: WITHHELD`）。
+- 人がコーンを持って動かすと`colour_contour_reaches_roi_edge`や
+  `insufficient_upper_body_colour_evidence`で保留になる。
+- **adapterを再起動するとstatusの`ros2 topic echo`が止まる**。
+  adapter再起動後はstatusを再実行する。フィールドは別ファイル
+  （例: `~/ffb_status_YYYYMMDD_cone_field.log`）にする。
+- 中央は見た目の画面中央ではなく**青い経路の中心線**。`dir=+0`で無出力。
+- UIの`pub=`は要求値。CRITICALの`0.40`はadapterの上限で`applied 0.25`になる。
+- 受信UIの記録ディレクトリは毎回新規（12/16は`cone_motion_live_r01`・`cone_intent_live_r01`と`_r02`を使用済み）。
+

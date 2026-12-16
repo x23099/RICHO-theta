@@ -1,6 +1,17 @@
 # コーン測距・FFB開発 引き継ぎ資料
 
-最新作業枠: **2026-12-14（学校・カメラ/Kobuki/G923）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
+最新作業枠: **2026-12-16（学校・カメラ/Kobuki/G923/コーン）**。対象リポジトリ: `RICHO-theta`。OS/Git時刻と過去の実験日時は変更していない。
+
+## 12/16：コーンFFB publish経路の実機検証（ベンチ・低速フィールド）
+
+[実験メモ](Experimental_results/2026-12-16/README.md)・[日報](Daily_reports/2026-12-16_daily_report.md)・[代表資料](Experimental_results/2026-12-16/report_assets/README.md)・[起動メモ](Experimental_results/2026-12-14/CONE_FFB_RUNBOOK.md)。
+
+- **publish経路が実機で成立**: 受信UI（`--cone-ffb-publish`）→ relay（`--expected-source cone`）→ adapter（`SOURCE=cone`）→ G923。
+- ベンチ（`ffb_status_20261216_cone.log`）: applied 0.25一定、右+1（1623 frame）/左-1（1895 frame）、CRITICAL（要求0.40→0.25）849 frame、fault 0、23区間（最長18.08秒）。
+- フィールド（`ffb_status_20261216_cone_field.log`、18:13〜18:15）: 左1.80秒`-1`、右2.32秒`+1`、WARNING、applied 0.25、fault 0。中央は無出力。
+- **注意**: ROI内に背景の黄色コーン・オレンジ機材があると`ambiguous_front_cones`で距離保留→無出力。**adapter再起動でstatusの`ros2 topic echo`が止まる**ので再実行。中央は青い経路の中心線。UIの`pub=0.40`は要求値。
+- 受信UIのJSONL/summaryは`recordings/2026-12-16/cone_intent_live_r01`・`_r02`（ハンコンPC、未回収）。
+- 残課題: 低速度の距離閾値、強度段階化、校正点追加、`challenge_max_age_sec` 0.06→0.1、青箱の通過課題＋Δyaw。
 
 ## 12/14：青箱N/M/Bパイロットr01（1名・方法検証）とB方式の確定
 
