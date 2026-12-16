@@ -32,5 +32,10 @@ python3 Experimental_results/2026-12-16/summarize_cone_status.py \
 
 - スクリーンキャスト3本（17:26:59 ベンチ、17:49:22 `ambiguous_front_cones`で無出力、17:55:17 フィールド）と
   statusログ2本は`~/Downloads`にあり、Git管理外。
-- 受信UIのintent JSONLとsummaryはハンコンPCの
-  `~/yopi_ws/RICHO-theta/recordings/2026-12-16/cone_intent_live_r01`と`_r02`にある（Git管理外）。
+- 受信UIのintentログ（`cone_intent_live_r01`・`_r02`）とmotionログ（`cone_motion_live_r01`・`_r02`）は
+  ハンコンPCから`~/Downloads`へ回収済み（tar 4本、Git管理外）。
+
+## その他の集計（親フォルダ）
+
+- [`../cone_motion_summary_20261216.csv`](../cone_motion_summary_20261216.csv) — 検出・保留の内訳（`motion_distance_frames.jsonl`）
+- [`../cone_intent_summary_20261216.csv`](../cone_intent_summary_20261216.csv) — intent/publishの集計（`cone_ffb_intent_summary.json`とJSONL）

@@ -1,0 +1,3 @@
+run,intent_log,records,records_written,queue_drops,confirmed_records,intent_directions_minus1,intent_directions_0,intent_directions_plus1,publish_calls,publish_failures,hold_records,summary_hold_publishes,max_intent_magnitude,active_publish_records,published_warning_minus1,published_warning_plus1,published_critical_minus1,published_critical_plus1,active_segments,active_seconds,longest_segment_s,dry_run,published_to_ros,error
+bench,cone_intent_live_r01,30107,30107,0,2784,1430,27323,1354,36208,0,534,556,0.64,3318,1022,1484,803,9,23,139.8,18.08,False,True,
+field,cone_intent_live_r02,62274,62274,0,316,76,61958,240,65485,0,132,145,0.4,448,132,316,0,0,9,18.76,3.44,False,True,

@@ -20,8 +20,8 @@
 - カメラPC: `matunuc-NUC13ANHi5:~/theta_ws`（映像送信`--motion-native`）。
 - `ROS_DOMAIN_ID=88`。0.25はフィールド承認済み（`BENCH=false`で使用）。
 - 校正: `Experimental_results/2026-11-23/cone_intent_eval_r01/live_calibration_r01.json`（カメラは動かしていない）。
-- 生データは`~/Downloads`（statusログ2本、スクリーンキャスト3本）、Git管理外。
-- 受信UIのintent JSONL/summaryはハンコンPCの`recordings/2026-12-16/cone_intent_live_r01`・`_r02`にあり未回収（Git管理外）。
+- 生データは`~/Downloads`（statusログ2本、スクリーンキャスト3本、motion/intentログのtar 4本）、Git管理外。
+- 受信UIのintent JSONL/summary（`cone_intent_live_r01`・`_r02`）とmotionログ（`cone_motion_live_r01`・`_r02`）を回収済み。
 - 本日分の日報・代表資料・runbook追記をcommit/pushする（コード変更なし）。
 
 ## 3. 実施内容
@@ -87,6 +87,37 @@
 - `insufficient_upper_body_colour_evidence`: フィールドで一時的に観測（距離保留）。
 - 速度0の間は`CLEAR invalid_snapshot`（経路が空、正常）。
 
+motion distanceログの集計（`cone_motion_summary_20261216.csv`）:
+
+| 項目 | ベンチ r01 | フィールド r02 |
+|---|---:|---:|
+| frame | 37262 | 77084 |
+| 距離あり | 27018（72.5%） | 52033（67.5%） |
+| range 最小/中央/最大 | 0.648 / 0.736 / 1.034 m | 0.652 / 0.985 / 3.87 m |
+| `ambiguous_front_cones` | 9379 | 13163 |
+| `no_candidate` | 52 | 10625 |
+| `colour_contour_reaches_roi_edge` | 135 | 604 |
+| `insufficient_upper_body_colour_evidence` | 403 | 162 |
+
+intentログの集計（`cone_intent_summary_20261216.csv`）:
+
+| 項目 | ベンチ r01 | フィールド r02 |
+|---|---:|---:|
+| records | 30107 | 62274 |
+| confirmed | 2784 | 316 |
+| intent direction -1 / 0 / +1 | 1430 / 27323 / 1354 | 76 / 61958 / 240 |
+| publish calls / failures | 36208 / **0** | 65485 / **0** |
+| hold（記録数） | 534 | 132 |
+| 公開したWARNING -1 / +1 | 1022 / 1484 | 132 / 316 |
+| 公開したCRITICAL -1 / +1 | 803 / 9 | 0 / 0 |
+| publish-active区間 | 23（合計139.8秒） | 9（合計18.76秒） |
+| queue drops / error | 0 / null | 0 / null |
+
+- ベンチのpublish calls 36208はstatusログのブロック数36208と一致。
+- フィールドのpublish-active 9区間のうち、最後の2区間（左1.80秒、右2.32秒）が18:13〜18:15のstatusログと一致。
+  残り7区間（17:36の右2.48/3.44秒、17:55の右2.44/2.40秒、左1.48/0.48/1.92秒）はstatusログが欠落していた時間帯の分を補完する。
+  17:49の`ambiguous_front_cones`の走行ではpublish-activeなし。
+
 ## 5. 判断
 
 1. **コーンFFBのpublish経路を採用**。ベンチで左右・中央・CRITICAL・ホールド・fault 0、フィールドで左右のWARNING連続を確認。
@@ -101,7 +132,7 @@
 2. **強度の段階化**: WARNING/CRITICALともapplied 0.25。
 3. **横位置校正点の追加**: ±0.15/±0.35、1.2/1.8 m。
 4. **`challenge_max_age_sec`**: 実機configは0.06、設計は0.1。
-5. **受信UIのintent JSONL/summaryの回収**（`_r01`・`_r02`）。
+5. （完了）受信UIのintent JSONL/summary、motionログを回収・集計。
 6. **青箱の通過課題＋Δyaw**の予備3名。
 7. カメラPCのunit test 1件（未解決）。
 

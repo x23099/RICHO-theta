@@ -1,0 +1,3 @@
+run,motion_log,frames,span_s,distance_available,available_pct,range_min_m,range_median_m,range_max_m,candidates_1,candidates_2plus,candidates_0,ambiguous_front_cones,no_candidate,colour_contour_reaches_roi_edge,insufficient_upper_body_colour_evidence,ambiguous_upper_body_colour,frame_age_median_ms,frame_age_max_ms
+bench,cone_motion_live_r01,37262,1257.0,27018,72.5,0.648,0.736,1.034,27830,9379,53,9379,52,135,403,272,14.2,1432.9
+field,cone_motion_live_r02,77084,2596.2,52033,67.5,0.652,0.985,3.87,53295,13163,10626,13163,10625,604,162,455,13.6,960.3

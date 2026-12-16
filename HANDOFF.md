@@ -10,7 +10,7 @@
 - ベンチ（`ffb_status_20261216_cone.log`）: applied 0.25一定、右+1（1623 frame）/左-1（1895 frame）、CRITICAL（要求0.40→0.25）849 frame、fault 0、23区間（最長18.08秒）。
 - フィールド（`ffb_status_20261216_cone_field.log`、18:13〜18:15）: 左1.80秒`-1`、右2.32秒`+1`、WARNING、applied 0.25、fault 0。中央は無出力。
 - **注意**: ROI内に背景の黄色コーン・オレンジ機材があると`ambiguous_front_cones`で距離保留→無出力。**adapter再起動でstatusの`ros2 topic echo`が止まる**ので再実行。中央は青い経路の中心線。UIの`pub=0.40`は要求値。
-- 受信UIのJSONL/summaryは`recordings/2026-12-16/cone_intent_live_r01`・`_r02`（ハンコンPC、未回収）。
+- 受信UIのintentログ（`cone_intent_live_r01`・`_r02`）とmotionログ（`cone_motion_live_r01`・`_r02`）を回収・集計（`cone_intent_summary_20261216.csv`、`cone_motion_summary_20261216.csv`）。
 - 残課題: 低速度の距離閾値、強度段階化、校正点追加、`challenge_max_age_sec` 0.06→0.1、青箱の通過課題＋Δyaw。
 
 ## 12/14：青箱N/M/Bパイロットr01（1名・方法検証）とB方式の確定

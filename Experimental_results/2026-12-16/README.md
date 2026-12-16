@@ -60,6 +60,56 @@
 - 17:55の走行（ログ欠落）も、録画と操作者の報告で左右の力と中央無出力を確認。
   録画フレーム: 右`+1` WARNING（range 0.706 m）、左`-1` WARNING（range 0.883 m）。
 
+### 4.1 検出・保留の内訳（motion_distance_frames、measured）
+
+受信UIの`--motion-output-dir`の`motion_distance_frames.jsonl`を集計（[CSV](cone_motion_summary_20261216.csv)）。
+r01はベンチ（17:04〜17:28）、r02はフィールド（17:35〜18:19）。
+
+| 項目 | ベンチ r01 | フィールド r02 |
+|---|---:|---:|
+| frame | 37262 | 77084 |
+| 時間 | 1257 s | 2596 s |
+| 距離あり | 27018（72.5%） | 52033（67.5%） |
+| range 最小/中央/最大 | 0.648 / 0.736 / 1.034 m | 0.652 / 0.985 / 3.87 m |
+| 候補1本 | 27830 | 53295 |
+| 候補2本以上 | 9379 | 13163 |
+| 候補0本 | 53 | 10626 |
+| `ambiguous_front_cones` | 9379 | 13163 |
+| `no_candidate` | 52 | 10625 |
+| `colour_contour_reaches_roi_edge` | 135 | 604 |
+| `insufficient_upper_body_colour_evidence` | 403 | 162 |
+| `ambiguous_upper_body_colour` | 272 | 455 |
+| frame_age 中央/最大 | 14.2 / 1432.9 ms | 13.6 / 960.3 ms |
+
+- ベンチは`ambiguous_front_cones`が25%（オレンジ機材・背景の黄色コーンがROIに入っていた時間帯）。
+- フィールドは`no_candidate`が14%（コーンがROI外・視野外の時間帯）。
+- 距離が確定したときのrangeは0.65〜1.03 m（ベンチ）。フィールドでは3.87 mまで観測。
+
+### 4.2 intentログ（measured、`cone_intent_live_r01`・`_r02`）
+
+`cone_ffb_intent_summary.json`とJSONLの集計（[CSV](cone_intent_summary_20261216.csv)）。
+
+| 項目 | ベンチ r01 | フィールド r02 |
+|---|---:|---:|
+| records | 30107 | 62274 |
+| queue drops | 0 | 0 |
+| confirmed | 2784 | 316 |
+| intent direction -1 / 0 / +1 | 1430 / 27323 / 1354 | 76 / 61958 / 240 |
+| publish calls / failures | 36208 / **0** | 65485 / **0** |
+| hold記録数（summaryのhold_publishes） | 534（556） | 132（145） |
+| 公開WARNING -1 / +1 | 1022 / 1484 | 132 / 316 |
+| 公開CRITICAL -1 / +1 | 803 / 9 | 0 / 0 |
+| publish-active区間 | 23（合計139.80秒、最長18.08秒） | 9（合計18.76秒、最長3.44秒） |
+| dry_run / published_to_ros | false / true | false / true |
+
+- ベンチのpublish calls 36208はstatusログのブロック数36208と一致。
+- フィールドr02のpublish-active 9区間（r02開始=17:35:29頃）:
+  - 17:36:11 右2.48秒、17:36:21 右3.44秒（中央再確認前の右警告）
+  - 17:54:48 右2.44秒、17:55:22 右2.40秒、17:55:43 左1.48秒、17:55:55 左0.48秒、17:56:36 左1.92秒（17:55の走行。statusログ欠落を補完）
+  - 18:15:04 左1.80秒、18:15:32 右2.32秒（statusログと一致）
+- 17:49の`ambiguous_front_cones`の走行ではpublish-activeなし。
+- ホールド: ベンチ534記録・フィールド132記録（summaryの`hold_publishes`は556・145）。
+
 ## 5. 分かったこと（運用）
 
 1. **ROI内は候補1本だけ**。背景の黄色コーンやオレンジ機材が入ると`ambiguous_front_cones`で距離が保留され、無出力になる。
@@ -75,7 +125,7 @@
 - 強度の段階化: WARNING/CRITICALともapplied 0.25。
 - 横位置校正点の追加。
 - `challenge_max_age_sec`は実機configが0.06（設計0.1）。
-- 受信UIのintent JSONL/summary（`_r01`・`_r02`）はハンコンPCの`recordings/`にあり未回収（Git管理外）。
+- （完了）受信UIのintentログ（`cone_intent_live_r01`・`_r02`）とmotionログ（`cone_motion_live_r01`・`_r02`）を回収・集計（§4.1・§4.2）。
 - 青箱の通過課題＋Δyawの予備3名。
 
 ## 7. 成果物
