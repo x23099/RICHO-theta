@@ -123,3 +123,14 @@
 - [解析スクリプト](../Experimental_results/2026-12-19/summarize_selftrial.py)・[図スクリプト](../Experimental_results/2026-12-19/make_selftrial_figure.py)
 - [起動メモ](../Experimental_results/2026-12-14/CONE_FFB_RUNBOOK.md)（§10を追記）
 - コード: `323bae4`（`src/driver_cone_ffb_intent.py`、`src/cone_ffb_publish_bridge.py`、`tests/test_driver_cone_ffb_intent.py`）
+
+## 8. 追記（同日・夕方）：V条件（振動のみ）の追加とr07
+
+- 先生の助言（抵抗型と振動型を別条件で比較）を受け、条件を**N / V / R**の3条件にする方針を確認。
+- `6b7c48d`: コーン経路に `--cone-ffb-mode vibration` を追加（WARNING/CRITICALをdirection 0で出す）。
+- **r07（vibration・triple、中央コーン）**: intent 7400 records・322秒、WARNING/CRITICAL 34 records（19区間、大半1 record）。status m005: 6238ブロック・active 50・21バースト（0.08/0.04/0.04秒）・applied 0.05・fault 0、m010: 1671ブロック・active 14・6バースト・applied 0.10・fault 0。
+  - 「来るときと来ないときの差」は、triple cadenceが**警告に入った瞬間の3パルスだけで、警告が続いても再発振しない**ため。実機振幅は`MAG`にクランプされ、0.05/0.10は弱い。
+- **`6423791`**: 振動モードを抵抗と同じ確定トリガー（confirmedのWARNING/CRITICAL）・**direction 0・continuous**に変更（警告中ずっと振動）。全2368テストOK。
+- 次回はサイドのコーンで強度ラダー（MAG 0.05/0.10/0.15/0.25、`_r08`）。手順とコマンド一式は `Experimental_results/2026-12-19/VIBRATION_LADDER.md` に記録。
+- 未実施: r08ラダー、V強度の決定、N/V/R設計の確定。
+

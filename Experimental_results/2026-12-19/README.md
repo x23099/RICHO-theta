@@ -108,3 +108,18 @@ N（乾式・力なし）と B（publish・力あり）を比較した。
 - [status集計CSV](cone_ffb_status_summary_20261219.csv)・[セグメントCSV](cone_ffb_segments_20261219.csv)
 - [解析スクリプト](summarize_selftrial.py)・[図のスクリプト](make_selftrial_figure.py)
 - [起動メモ](../2026-12-14/CONE_FFB_RUNBOOK.md)（§10を追記）
+
+## 6. 追記（同日・夕方）: V条件（振動のみ）の追加とr07
+
+先生の助言（抵抗型と振動型を別条件で比較）を受け、3条件 **N / V / R** のV（振動型）をコーン経路に追加した。
+
+- `6b7c48d`: 受信UIに `--cone-ffb-mode {direction,vibration}` を追加。vibrationは確認済みのWARNING/CRITICALを direction 0 でpublishし、adapterがperiodic効果を出す。
+- **r07（`6b7c48d`時点、`--cone-ffb-mode vibration`、triple cadence、中央コーン）**:
+  - intent 7400 records（322秒）、WARNING/CRITICALレベル34 records（19区間、大半は1 recordのちらつき）。
+  - status m005: 6238ブロック、active 50 frame、21バースト（0.08/0.04/0.04秒＝3パルス）、applied 0.05、requested 0.25、direction 0、fault 0。
+  - status m010: 1671ブロック、active 14 frame、6バースト、applied 0.10、fault 0。
+  - 分かったこと: (a) triple cadenceは**警告に入った瞬間の3パルスだけ**で、警告が続いても再発振しない（CLEARに戻れば再発振）→「来るときと来ないときの差」。 (b) 実機振幅は`MAG`でクランプ（requested 0.25→applied 0.05/0.10）。 (c) コーンが中央でレベルがちらついた。
+- `6423791`: 振動モードを**抵抗と同じ確定アラート（confirmedのWARNING/CRITICAL）を direction 0・continuous**に変更（警告が続く間ずっと振動、0.5秒ホールドも同じ）。全2368テストOK。
+- 次の手順（Vの強度ラダー、サイドのコーン、`_r08`）: [VIBRATION_LADDER.md](VIBRATION_LADDER.md)
+- 未実施: r08ラダー、V条件の強度決定、その後のN/V/R設計確定。
+

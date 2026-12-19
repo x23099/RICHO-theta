@@ -205,3 +205,12 @@ bash src/start_theta_stream_rtc.sh --motion-native --receiver-ip <ハンコンPC
   adapterを再起動したらstatusも再実行。2026-12-19のr05は`topic does not appear...`のまま空だった。
 - ゲート修正後も、WARNINGサンプルが1件だけの試行と中央のコーンは無出力（設計どおり）。
 - 2026-12-19は`cone_motion_live_r01..r06`・`cone_intent_live_r01..r06`を使用済み。
+
+## 11. 2026-12-19 追記：V条件（振動のみ）とラダー
+
+- `--cone-ffb-mode vibration`（要 `--cone-ffb-publish`）: 抵抗と同じ確定アラート（confirmedのWARNING/CRITICAL）を
+  **direction 0・continuous**でpublish → adapterが周期振動を警告中ずっと出す（0.5秒ホールドも同じ）。
+- 実機の振動振幅はadapterの`MAG`でクランプ（requested 0.25/0.40 → applied=MAG）。
+- ベンチラダーのコマンド一式とr07の経緯は [VIBRATION_LADDER.md](../2026-12-19/VIBRATION_LADDER.md)。
+- 2026-12-19は`cone_motion_live_r07`・`cone_intent_live_r07`を使用済み（次は`_r08`）。
+
