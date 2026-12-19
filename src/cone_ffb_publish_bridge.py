@@ -5,9 +5,10 @@ The cone path has no risk hysteresis like the blue box
 the three-same-side gate (``driver_cone_ffb_intent.SideGate``) withholds the
 direction during disagreement.  This bridge therefore
 
-* starts the force only for a confirmed, directional WARNING/CRITICAL, or in
-  vibration mode (``direction_enabled=False``) for any WARNING/CRITICAL
-  level with direction 0,
+* starts the force only for a confirmed WARNING/CRITICAL direction alert; in
+  vibration mode (``direction_enabled=False``) the same confirmed alert is
+  published with direction 0, so the adapter plays the periodic vibration
+  for the whole alert instead of the constant directional force,
 * keeps the last alert for ``hold_sec`` after the intent clears (the same
   0.5 s idea as ``blue_collision_warning_clear_frames=15``),
 * releases after ``stale_sec`` without a new motion result (frozen video), and
@@ -61,14 +62,11 @@ class ConeFfbPublishBridge:
         risk = _level(record.get("risk_level"))
         direction = record.get("direction")
         confirmed = bool(record.get("confirmed"))
-        if self.direction_enabled:
-            alert = (confirmed and direction in (-1, 1)
-                     and risk in ALERT_LEVELS)
-            alert_direction = int(direction) if alert else 0
-        else:
-            # Vibration-only condition: level drives the alert, no side gate.
-            alert = risk in ALERT_LEVELS
-            alert_direction = 0
+        # Same confirmed side alert in both modes; vibration mode forces the
+        # published direction to 0 so the adapter chooses the periodic effect.
+        alert = (confirmed and direction in (-1, 1)
+                 and risk in ALERT_LEVELS)
+        alert_direction = int(direction) if (alert and self.direction_enabled) else 0
         if alert:
             self.alert = (risk, alert_direction)
             self.live = True

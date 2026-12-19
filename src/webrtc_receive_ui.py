@@ -2832,7 +2832,7 @@ def main():
             args.cone_ffb_publisher = CollisionFfbPublisherBridge(
                 topic='/collision/ffb_intent',
                 source=str(args.cone_ffb_source),
-                cadence='triple' if vibration else 'continuous',
+                cadence='continuous',
                 cadence_duration_sec=0.5,
                 cadence_rate_hz=30.0,
                 # The relay owns the challenge handshake (same split as bird_eye).

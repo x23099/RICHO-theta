@@ -41,9 +41,10 @@ def add_cone_intent_arguments(parser):
         help='intent source tag; the relay and adapter must expect the same value')
     group.add_argument('--cone-ffb-mode', choices=('direction', 'vibration'),
         default='direction',
-        help='direction: resistance with a confirmed side direction; '
-             'vibration: periodic vibration (triple cadence, direction 0) '
-             'for any WARNING/CRITICAL level; requires --cone-ffb-publish')
+        help='direction: constant resistance with the confirmed side direction; '
+             'vibration: the same confirmed alert published as direction 0 '
+             '(periodic vibration for the whole alert); '
+             'requires --cone-ffb-publish')
 
 
 def load_calibration(path):
