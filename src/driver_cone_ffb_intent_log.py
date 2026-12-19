@@ -39,6 +39,11 @@ def add_cone_intent_arguments(parser):
              'topic (bench with wheels up first)')
     group.add_argument('--cone-ffb-source', default='cone',
         help='intent source tag; the relay and adapter must expect the same value')
+    group.add_argument('--cone-ffb-mode', choices=('direction', 'vibration'),
+        default='direction',
+        help='direction: resistance with a confirmed side direction; '
+             'vibration: periodic vibration (triple cadence, direction 0) '
+             'for any WARNING/CRITICAL level; requires --cone-ffb-publish')
 
 
 def load_calibration(path):
@@ -59,6 +64,9 @@ def recorder_from_args(args):
         return None
     if calibration is None:
         raise ValueError('--cone-ffb-intent-dir requires --cone-ffb-calibration')
+    if (getattr(args, 'cone_ffb_mode', 'direction') != 'direction'
+            and not getattr(args, 'cone_ffb_publish', False)):
+        raise ValueError('--cone-ffb-mode requires --cone-ffb-publish')
     path = directory.resolve()
     if ROOT/'recordings' not in path.parents or path.exists():
         raise ValueError('NEW cone intent directory under this repository recordings/ required')
@@ -286,8 +294,9 @@ class ConeFfbIntentRecorder:
             magnitude = record.get('published_magnitude', 0.0)
             direction = int(record.get('published_direction', 0) or 0)
             hold = ' HOLD' if record.get('hold_active') else ''
+            active = int(record.get('published_active', 0) or 0)
             return (f"CONE FFB: pub={float(magnitude):.2f} dir={direction:+d} "
-                    f"{published}{hold} {state}")
+                    f"{published}{hold} active={active} {state}")
         return (f"CONE INTENT (dry-run): dir={int(record['direction']):+d} "
                 f"mag={float(record['normalized_magnitude']):.2f} "
                 f"{record['risk_level'] or '-'} {state}")

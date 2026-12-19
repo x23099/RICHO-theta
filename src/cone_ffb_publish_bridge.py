@@ -5,7 +5,9 @@ The cone path has no risk hysteresis like the blue box
 the three-same-side gate (``driver_cone_ffb_intent.SideGate``) withholds the
 direction during disagreement.  This bridge therefore
 
-* starts the force only for a confirmed, directional WARNING/CRITICAL,
+* starts the force only for a confirmed, directional WARNING/CRITICAL, or in
+  vibration mode (``direction_enabled=False``) for any WARNING/CRITICAL
+  level with direction 0,
 * keeps the last alert for ``hold_sec`` after the intent clears (the same
   0.5 s idea as ``blue_collision_warning_clear_frames=15``),
 * releases after ``stale_sec`` without a new motion result (frozen video), and
@@ -26,7 +28,7 @@ def _level(value):
 
 class ConeFfbPublishBridge:
     def __init__(self, publish, *, hold_sec=0.5, stale_sec=0.5,
-                 clock=time.monotonic):
+                 direction_enabled=True, clock=time.monotonic):
         if not callable(publish):
             raise ValueError("publish callable required")
         for name, value in (("hold_sec", hold_sec), ("stale_sec", stale_sec)):
@@ -35,6 +37,7 @@ class ConeFfbPublishBridge:
         self._publish = publish
         self.hold_sec = float(hold_sec)
         self.stale_sec = float(stale_sec)
+        self.direction_enabled = bool(direction_enabled)
         self.clock = clock
         self.alert = None            # (risk_level, direction) kept through the hold
         self.live = False            # last distinct intent was a confirmed alert
@@ -58,8 +61,16 @@ class ConeFfbPublishBridge:
         risk = _level(record.get("risk_level"))
         direction = record.get("direction")
         confirmed = bool(record.get("confirmed"))
-        if confirmed and direction in (-1, 1) and risk in ALERT_LEVELS:
-            self.alert = (risk, int(direction))
+        if self.direction_enabled:
+            alert = (confirmed and direction in (-1, 1)
+                     and risk in ALERT_LEVELS)
+            alert_direction = int(direction) if alert else 0
+        else:
+            # Vibration-only condition: level drives the alert, no side gate.
+            alert = risk in ALERT_LEVELS
+            alert_direction = 0
+        if alert:
+            self.alert = (risk, alert_direction)
             self.live = True
             self.hold_until_sec = now + self.hold_sec
         else:

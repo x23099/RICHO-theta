@@ -219,6 +219,13 @@ class ArgumentTests(unittest.TestCase):
         self.assertIsInstance(unit, ConeFfbIntentRecorder)
         unit.request_stop()
 
+    def test_vibration_mode_requires_publish(self):
+        with self.assertRaises(ValueError):
+            recorder_from_args(self.parse(
+                '--cone-ffb-intent-dir', str(Path(self.temp.name) / 'intent_v'),
+                '--cone-ffb-calibration', str(self.calibration),
+                '--cone-ffb-mode', 'vibration'))
+
     def test_load_calibration_rejects_wrong_schema(self):
         bad = Path(self.temp.name) / 'bad.json'
         bad.write_text(json.dumps(dict(CAL, schema='other')))

@@ -100,6 +100,37 @@ class BridgeTests(unittest.TestCase):
         self.assertFalse(record['publish_success'])
         self.assertEqual(record['publish_error'], 'boom')
 
+    def test_vibration_mode_alerts_on_level_without_direction(self):
+        unit = ConeFfbPublishBridge(self.publisher, direction_enabled=False)
+        unit.update(dict(risk_level='WARNING', direction=0, confirmed=False), now=1.0)
+        record = unit.publish(now=1.0)
+        self.assertEqual(self.publisher.calls[-1], ('WARNING', 0, True))
+        self.assertEqual(record['published_risk_level'], 'WARNING')
+        self.assertEqual(record['published_direction'], 0)
+        self.assertFalse(record['hold_active'])
+        # CRITICAL level still has direction 0 (vibration only).
+        unit.update(dict(risk_level='CRITICAL', direction=1, confirmed=True), now=1.1)
+        record = unit.publish(now=1.1)
+        self.assertEqual(self.publisher.calls[-1], ('CRITICAL', 0, True))
+        self.assertEqual(record['published_direction'], 0)
+
+    def test_vibration_mode_holds_after_clear_without_confirmation(self):
+        unit = ConeFfbPublishBridge(self.publisher, hold_sec=0.5,
+                                    stale_sec=0.9, direction_enabled=False)
+        unit.update(dict(risk_level='WARNING', direction=0, confirmed=False), now=1.0)
+        unit.update(dict(risk_level='CLEAR', direction=0, confirmed=False), now=1.2)
+        held = unit.publish(now=1.2)
+        self.assertEqual(held['published_risk_level'], 'WARNING')
+        self.assertTrue(held['hold_active'])
+        released = unit.publish(now=1.51)
+        self.assertEqual(released['published_risk_level'], 'CLEAR')
+
+    def test_vibration_mode_stays_clear_for_inactive_and_invalid(self):
+        unit = ConeFfbPublishBridge(self.publisher, direction_enabled=False)
+        for risk in ('CLEAR', 'PATH', None):
+            unit.update(dict(risk_level=risk, direction=0, confirmed=False), now=1.0)
+            self.assertEqual(unit.publish(now=1.0)['published_risk_level'], 'CLEAR')
+
     def test_rejects_invalid_tuning_and_bad_callable(self):
         with self.assertRaises(ValueError):
             ConeFfbPublishBridge(None)
