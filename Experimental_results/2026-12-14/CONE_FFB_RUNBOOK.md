@@ -191,3 +191,17 @@ bash src/start_theta_stream_rtc.sh --motion-native --receiver-ip <ハンコンPC
 - UIの`pub=`は要求値。CRITICALの`0.40`はadapterの上限で`applied 0.25`になる。
 - 受信UIの記録ディレクトリは毎回新規（12/16は`cone_motion_live_r01`・`cone_intent_live_r01`と`_r02`を使用済み）。
 
+## 10. 2026-12-19 実機で追加になった注意（通過課題セルフパイロット・ゲート修正）
+
+結果は[2026-12-19/README.md](../2026-12-19/README.md)。
+
+- **方向ゲート修正（`323bae4`）**: 3件の同じ側が0.5秒以内で確定。`CLEAR/PATH`（不活性）や
+  単発の無効スナップショットは**サンプルを消さず数えないだけ**。0.5秒を超えると失効。
+  反対側が混ざれば3件の新サンプルが必要。中央（|left|≤0.05）は方向0・無出力のまま。
+- **通過課題は早期回避で警告が出ない**。ドライバーがコーンを見て先に切ると予測経路がコーンから離れる。
+  警告を出したい場合はコーンをレーンの右0.15〜0.18 m、ドライバーは警告まで点線を維持する。
+  出ない試行は`left_m`（|left|≤0.277がcorridor）・range・risk_levelをJSONLで確認。
+- **statusはadapter起動後に開始**し、`grep -c applied_magnitude <ログ>`が増えるのを確認してから走行する。
+  adapterを再起動したらstatusも再実行。2026-12-19のr05は`topic does not appear...`のまま空だった。
+- ゲート修正後も、WARNINGサンプルが1件だけの試行と中央のコーンは無出力（設計どおり）。
+- 2026-12-19は`cone_motion_live_r01..r06`・`cone_intent_live_r01..r06`を使用済み。

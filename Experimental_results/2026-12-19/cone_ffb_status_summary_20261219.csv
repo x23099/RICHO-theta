@@ -1,0 +1,3 @@
+run,status_log,blocks,start,end,active_frames,applied_magnitudes,requested_magnitudes,directions,reasons,fault_blocks,segment_count,longest_segment_s
+r02,ffb_status_20261219_selfpilot.log,4806,15:35:06.314,15:38:25.109,79,0.25,0.25,1,ttc_warning:79,0,3,2.00
+r06,ffb_status_20261219_selfpilot03.log,4059,16:27:48.948,16:30:31.365,70,0.25,0.25,1,ttc_warning:70,0,3,1.27

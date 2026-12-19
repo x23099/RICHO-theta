@@ -1,0 +1,7 @@
+run,segment,start,end,duration_s,directions,applied_magnitudes,requested_magnitudes,reasons
+r02,0,15:36:17.716,15:36:18.196,0.48,1,0.25,0.25,ttc_warning
+r02,1,15:37:03.357,15:37:03.917,0.56,1,0.25,0.25,ttc_warning
+r02,2,15:37:35.916,15:37:37.916,2.00,1,0.25,0.25,ttc_warning
+r06,0,16:28:54.037,16:28:54.957,0.92,1,0.25,0.25,ttc_warning
+r06,1,16:29:22.957,16:29:23.436,0.48,1,0.25,0.25,ttc_warning
+r06,2,16:29:52.563,16:29:53.836,1.27,1,0.25,0.25,ttc_warning

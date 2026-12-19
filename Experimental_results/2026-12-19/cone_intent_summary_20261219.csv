@@ -1,0 +1,7 @@
+run,log,records,span_s,dry_run,published_to_ros,confirmed_original,direction_minus1,direction_0,direction_plus1,publish_calls,publish_failures,hold_publishes,queue_drops,error,replayed_confirmed,replayed_confirmed_rows,original_active_rows,moving_trials
+r01,cone_intent_live_r01,8723,450.6,True,False,0,0,8723,0,0,0,0,0,,0,0,0,6
+r02,cone_intent_live_r02,4407,192.1,False,True,21,0,4386,21,4804,0,56,0,,36,36,74,5
+r03,cone_intent_live_r03,5621,281.2,True,False,12,0,5609,12,0,0,0,0,,30,30,0,6
+r04,cone_intent_live_r04,3788,171.4,True,False,27,0,3761,27,0,0,0,0,,34,34,0,4
+r05,cone_intent_live_r05,8485,363.2,False,True,28,0,8457,28,9079,0,65,0,,45,45,90,9
+r06,cone_intent_live_r06,3553,162.3,False,True,14,0,3539,14,4058,0,56,0,,14,14,69,4
