@@ -2,8 +2,8 @@
 
 The cone path has no risk hysteresis like the blue box
 (``CollisionRiskHysteresis``); cone detections drop out for short intervals and
-the 3-consecutive side gate withholds the direction during disagreement.  This
-bridge therefore
+the three-same-side gate (``driver_cone_ffb_intent.SideGate``) withholds the
+direction during disagreement.  This bridge therefore
 
 * starts the force only for a confirmed, directional WARNING/CRITICAL,
 * keeps the last alert for ``hold_sec`` after the intent clears (the same

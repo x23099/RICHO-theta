@@ -3,8 +3,10 @@
 Inputs: measured radial range, detector-box centre x, command speed/yaw.
 The lateral offset is an empirical calibration (mounting-dependent), not a
 physical mount model. The force direction comes from the obstacle side; the
-steering-risk gradient only scales the magnitude. A 3-consecutive consistency
-gate withholds the direction during disagreement.
+steering-risk gradient only scales the magnitude. A three-same-side gate
+within a bounded age withholds the direction during disagreement; inactive
+(CLEAR/PATH) and short invalid frames do not erase the collected samples, so
+a single flicker frame does not restart the confirmation.
 
 Not wired to ROS/G923/FFB. No authority flags.
 """
@@ -85,7 +87,14 @@ def _finite(value):
 
 
 class SideGate:
-    """Three consecutive equal obstacle sides within a bounded age."""
+    """Three equal obstacle sides within a bounded age.
+
+    Samples expire after ``max_age_sec``. A single inactive frame (no alert
+    level, or an unavailable measurement) neither confirms nor erases the
+    samples already collected: only the age window or a conflicting side
+    withholds the confirmation. This keeps a one-frame CLEAR/invalid flicker
+    from restarting a confirmation streak that is otherwise consistent.
+    """
 
     def __init__(self, *, window=3, max_age_sec=0.5):
         if type(window) is not int or not 2 <= window <= 9:
@@ -101,9 +110,15 @@ class SideGate:
         self.last = None
         return reason
 
-    def offer(self, side, *, at_sec, valid=True):
-        if not valid:
+    def offer(self, side, *, at_sec, active=True):
+        """Feed one sample; ``active=False`` is an inactive/invalid frame.
+
+        Inactive frames do not count as a side and do not clear samples.
+        Only a non-finite timestamp or a reversed clock clears them.
+        """
+        if not _finite(at_sec):
             self.samples.clear()
+            self.last = None
             return dict(confirmed=False, direction=0, reason='invalid_snapshot')
         if self.last is not None and at_sec < self.last:
             self.samples.clear()
@@ -111,6 +126,8 @@ class SideGate:
         self.last = at_sec
         while self.samples and at_sec - self.samples[0][0] > self.max_age:
             self.samples.popleft()
+        if not active:
+            return dict(confirmed=False, direction=0, reason='inactive')
         self.samples.append((at_sec, side))
         if len(self.samples) < self.window:
             return dict(confirmed=False, direction=0, reason='warming_up')
@@ -133,7 +150,7 @@ class ConeFfbIntent:
     def offer(self, range_m, box_center_x, linear_mps, angular_radps, *, valid=True, at_sec=None):
         left, left_reason = estimate_left(range_m, box_center_x, self.calibration)
         if not valid or left is None or not _finite(linear_mps) or not _finite(angular_radps):
-            self.gate.reset('invalid_snapshot')
+            self.gate.offer(0, at_sec=at_sec, active=False)
             return self._result(None, None, None, None, 0, False, left_reason if left is None else 'invalid_snapshot')
         forward = math.sqrt(max(0.0, range_m * range_m - left * left))
         horizon = min(15.0, max(3.5, (forward + 0.5) / max(abs(linear_mps), 0.1)))
@@ -143,7 +160,7 @@ class ConeFfbIntent:
                                                prediction_time_sec=horizon)
         value = gradient['gradient_normalized']
         mapping = side_mapping_command(level, left, value)
-        gate = self.gate.offer(mapping['direction'], at_sec=at_sec, valid=mapping['direction'] != 0)
+        gate = self.gate.offer(mapping['direction'], at_sec=at_sec, active=mapping['direction'] != 0)
         direction = gate['direction'] if gate['confirmed'] else 0
         magnitude = mapping['normalized_magnitude'] if direction else 0.0
         return self._result(round(left, 4), round(forward, 4), round(value, 4), level,

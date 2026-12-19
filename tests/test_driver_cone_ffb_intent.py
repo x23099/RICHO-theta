@@ -100,6 +100,64 @@ class IntentTests(unittest.TestCase):
         result = self.unit.offer(300.0, 1.5, 0.5, 0.0, valid=False, at_sec=1.0)
         self.assertFalse(result['confirmed'])
 
+    def test_inactive_snapshot_does_not_restart_the_confirmation_streak(self):
+        self.clock.now += 0.1
+        self.assertFalse(self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)['confirmed'])
+        self.clock.now += 0.1
+        self.assertFalse(self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)['confirmed'])
+        self.clock.now += 0.1
+        # 2.0 m at 0.3 m/s is beyond the WARNING TTC: inactive, not a side sample.
+        inactive = self.unit.offer(2.0, 264.6, 0.3, 0.0, at_sec=self.clock.now)
+        self.assertIn(inactive['risk_level'], ('PATH', 'CLEAR'))
+        self.assertEqual(inactive['consistency_reason'], 'inactive')
+        self.assertFalse(inactive['confirmed'])
+        self.assertEqual(inactive['direction'], 0)
+        self.clock.now += 0.1
+        confirmed = self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)
+        self.assertTrue(confirmed['confirmed'])
+        self.assertEqual(confirmed['direction'], -1)
+
+    def test_invalid_snapshot_does_not_restart_a_fresh_streak(self):
+        self.clock.now += 0.1
+        self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)
+        self.clock.now += 0.1
+        self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)
+        self.clock.now += 0.1
+        invalid = self.unit.offer(1.5, 264.6, 0.5, 0.0, valid=False, at_sec=self.clock.now)
+        self.assertFalse(invalid['confirmed'])
+        self.assertEqual(invalid['direction'], 0)
+        self.clock.now += 0.1
+        confirmed = self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)
+        self.assertTrue(confirmed['confirmed'])
+        self.assertEqual(confirmed['direction'], -1)
+
+    def test_old_samples_expire_so_a_gap_restarts_confirmation(self):
+        self.clock.now += 0.1
+        self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)
+        self.clock.now += 0.1
+        self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)
+        # A gap longer than max_age_sec expires both samples.
+        self.clock.now = 0.9
+        self.assertFalse(self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)['confirmed'])
+        self.clock.now += 0.1
+        self.assertFalse(self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)['confirmed'])
+        self.clock.now += 0.1
+        confirmed = self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)
+        self.assertTrue(confirmed['confirmed'])
+        self.assertEqual(confirmed['direction'], -1)
+
+    def test_conflicting_side_after_inactive_needs_three_new_samples(self):
+        for _ in range(3):
+            self.clock.now += 0.1
+            self.unit.offer(1.5, 264.6, 0.5, 0.0, at_sec=self.clock.now)
+        self.clock.now += 0.1
+        self.unit.offer(2.0, 264.6, 0.3, 0.0, at_sec=self.clock.now)
+        for count in range(1, 4):
+            self.clock.now += 0.1
+            result = self.unit.offer(1.5, 355.3, 0.5, 0.0, at_sec=self.clock.now)
+            self.assertEqual(result['confirmed'], count == 3)
+        self.assertEqual(result['direction'], 1)
+
     def test_flags_stay_false(self):
         for _ in range(3):
             result = self.offer(264.6)
