@@ -164,7 +164,7 @@ bash src/start_theta_receive_rtc.sh --motion-distance --motion-python "$GPU_PY" 
 
 1. ロボットをスタート位置（レーン中心・進行方向）に置く。T-odomは走行中ずっと記録。
 2. 操作者が合図 → 被験者はレーンに沿って前進（0.25〜0.3 m/s）。各コーンの手前で（警報が出たら）コーンから離れる側へよけて通過、区画2終端で停止。
-3. 実験者は観察・記録（`forms/trial_notes`）。危険なら即制止、e-stop。
+3. 実験者は観察・記録（`forms/trial_notes`）。**コーン接触・壁接触**の有無も記録。危険なら即制止、e-stop。
 4. ロボットを手でスタート位置へ戻す。次の周へ。
 5. 練習1周のあと本番4周（8ハザード）。練習は解析に含めない。
 6. 4周終わったら評定（`forms/rating_sheet_ja.md`またはCSV）。
@@ -208,3 +208,4 @@ cp ~/odom_<日付>_<ID>_*.csv ~/Downloads/
 | 開始時から警告 | 2本目のコーンがROIに入っている。壁・コーン位置を調整 |
 | ロボットが曲がる | 直進チェック（1.3）。`/cmd_vel_joy`のangularが0か確認 |
 | ログが空 | statusはadapter起動後に開始。UIを閉じてsummaryを書く。ディレクトリは毎回新規 |
+| 壁に接触した | `trial_notes`の`wall_contact=1`。レーン逸脱（pose）とあわせて解析 |
