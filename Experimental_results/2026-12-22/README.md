@@ -68,3 +68,12 @@ adapterの`MAG`を 0.05 → 0.25 に変えて、気づきやすさと不快感�
   - `summarize_ratings.py`: NASA-TLX・気づき・距離感・不快感の条件別記述統計、N−R/N−V/R−Vの対応Wilcoxon（Holm）、選好集計。
 - テスト: `tests/test_pilot_analysis.py`（29件）。全テスト2399件OK（skip 6）。
 
+## 8. 実験計画書（申請用）・説明文/同意書（案）（同日・追記）
+
+- [experiment_plan/README.md](experiment_plan/README.md):
+  - `EXPERIMENT_PLAN_JA.pdf`（A4・10ページ）: 実験計画書本体（背景・仮説、参加者、条件N/V/R、装置、L字コースと図、手順、評価項目、解析、安全、倫理、限界、参考文献）
+  - `CONSENT_FORM_JA.pdf`（A4・3ページ）: 別紙1 実験参加のご案内と同意書（案）
+  - `course_layout.png` / `make_course_layout.py`: L字コース上面図と生成スクリプト
+  - Markdown原稿（`EXPERIMENT_PLAN_JA.md`, `CONSENT_FORM_JA.md`）と印刷CSS（`plan_print.css`）
+  - 提出前に埋める項目（【 】）と確定・確認事項（V強度、実寸法、旋回方向、直接視認、倫理審査様式）はREADMEに記載。
+

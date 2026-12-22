@@ -234,6 +234,7 @@
 - [12/22 V条件の強度ラダー結果](../2026-12-22/README.md)
 - [12/22 予備・幾何確認 手順書](../2026-12-22/pilot/PILOT_RUNBOOK.md)
 - [12/22 評定フォーム・テンプレート](../2026-12-22/pilot/forms/README.md)
+- [12/22 実験計画書（申請用）・説明文/同意書（案）](../2026-12-22/experiment_plan/README.md)
 - [日報 2026-12-19](../../Daily_reports/2026-12-19_daily_report.md)
 - FFB計画書: `FFB_feedback_control/docs/2026-10-21_risk_gradient_ffb_plan.md`（別リポジトリ）
 
