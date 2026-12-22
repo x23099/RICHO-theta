@@ -53,3 +53,9 @@ adapterの`MAG`を 0.05 → 0.25 に変えて、気づきやすさと不快感�
 - [評定CSV](cone_vibration_ladder_ratings_20261222.csv)
 - [intent集計](cone_intent_summary_20261222.csv)
 - [status集計](cone_ffb_status_summary_20261222.csv)・[セグメント](cone_ffb_segments_20261222.csv)
+
+## 6. 予備・幾何確認の手順書と評定フォーム（同日・追記）
+
+- 手順書: [pilot/PILOT_RUNBOOK.md](pilot/PILOT_RUNBOOK.md)（幾何パイロット→素な被験者1名のN/V/R予備、条件ごとのコマンド、安全チェック、回収）
+- 評定: [pilot/forms/](pilot/forms/)（NASA-TLX Raw TLX、気づき・距離感・不快感1〜5、選好、試行ノート、条件順6パターン、CSVテンプレート）
+

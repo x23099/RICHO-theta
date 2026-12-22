@@ -1,0 +1,7 @@
+order_id,first,second,third
+1,N,V,R
+2,N,R,V
+3,V,N,R
+4,V,R,N
+5,R,N,V
+6,R,V,N
