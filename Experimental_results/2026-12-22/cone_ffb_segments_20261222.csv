@@ -1,0 +1,4 @@
+run,segment,start,end,duration_s,directions,applied_magnitudes,requested_magnitudes,reasons
+m005,0,15:55:16.580,15:55:46.652,30.07,0,0.05,0.25;0.40,ttc_critical;ttc_warning
+m010,0,15:56:45.772,15:57:03.172,17.40,0,0.10,0.25;0.40,ttc_critical;ttc_warning
+m010,1,15:57:05.572,15:57:10.412,4.84,0,0.10,0.25;0.40,ttc_critical;ttc_warning

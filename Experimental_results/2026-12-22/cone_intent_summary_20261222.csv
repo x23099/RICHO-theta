@@ -1,0 +1,2 @@
+run,log,records,span_s,dry_run,published_to_ros,confirmed_original,confirmed_published_direction_plus1,published_active_rows,published_active_direction_0_rows,published_warning_rows,published_critical_rows,publish_calls,publish_failures,hold_publishes,queue_drops,error,active_segments,active_seconds,longest_segment_s
+r02,cone_intent_live_r02,11708,509.7,False,True,1649,1649,1814,1814,119,1695,12743,0,171,0,,8,77.0,30.1

@@ -1,0 +1,3 @@
+run,status_log,blocks,start,end,active_frames,applied_magnitudes,requested_magnitudes,directions,reasons,fault_blocks,segment_count,longest_segment_s
+m005,ffb_status_20261222_vib3_m005.log,7618,15:50:55.570,15:56:00.252,753,0.05,0.25;0.40,0,ttc_critical:735;ttc_warning:18,0,1,30.07
+m010,ffb_status_20261222_vib3_m010.log,1290,15:56:24.412,15:57:15.956,558,0.10,0.25;0.40,0,ttc_critical:540;ttc_warning:18,0,2,17.40
