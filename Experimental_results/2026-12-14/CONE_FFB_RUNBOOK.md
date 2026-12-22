@@ -214,3 +214,18 @@ bash src/start_theta_stream_rtc.sh --motion-native --receiver-ip <ハンコンPC
 - ベンチラダーのコマンド一式とr07の経緯は [VIBRATION_LADDER.md](../2026-12-19/VIBRATION_LADDER.md)。
 - 2026-12-19は`cone_motion_live_r07`・`cone_intent_live_r07`を使用済み（次は`_r08`）。
 
+## 12. 2026-12-22 追記：L字コース・レーン幅1.0 m・poseロガー
+
+- コース: **L字（直線2.0 m＋90°左折＋直線2.0 m）、レーン幅1.0 m**（両側テープ、非黄色）。
+  各直線にコーン1本（区画1=右、区画2=左、中心から0.15〜0.18 m、各区画スタートから約1.5 m）。
+  1周=2ハザード、4周/条件=8アプローチ。
+- **2つ目のコーンが開始時にROI（x=150〜450）に入ると`ambiguous_front_cones`で警告が出ない**。配置後にUIで確認。
+- **レーン逸脱用poseロガー**（計測専用、制御・FFBなし）: ハンコンPCの別ターミナルで走行中に実行。
+  ```bash
+  cd ~/yopi_ws/RICHO-theta
+  source ~/yopi_ws/env_ffb.sh
+  python3 src/log_odom_pose.py --out ~/odom_YYYYMMDD_<条件>.csv
+  ```
+  - `/odom`の`x_m,y_m,yaw_rad,vx_mps,wz_radps,t_mono`をCSVに記録。`t_mono`は同じPCのUI intentログの`recorded_at_sec`と同じ単調時計。
+  - 終了はCtrl-C（ファイルは行ごとにflush）。
+
