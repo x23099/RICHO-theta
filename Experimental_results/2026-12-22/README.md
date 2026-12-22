@@ -71,7 +71,7 @@ adapterの`MAG`を 0.05 → 0.25 に変えて、気づきやすさと不快感�
 ## 8. 実験計画書（申請用）・説明文/同意書（案）（同日・追記）
 
 - [experiment_plan/README.md](experiment_plan/README.md):
-  - `EXPERIMENT_PLAN_JA.pdf`（A4・10ページ）: 実験計画書本体（背景・仮説、参加者、条件N/V/R、装置、L字コースと図、手順、評価項目、解析、安全、倫理、限界、参考文献）
+  - `EXPERIMENT_PLAN_JA.pdf`（A4・最小構成）: 実験計画書本体（要旨、条件N/V/R、L字コースと図、手順、評価項目、予定スケジュール、期待される結果・意義・限界、参考文献）。背景・仮説、参加者、装置、主要指標の定義、解析方法、安全・倫理の節は依頼により削除（設計書・同意書に記載）
   - `CONSENT_FORM_JA.pdf`（A4・3ページ）: 別紙1 実験参加のご案内と同意書（案）
   - `course_layout.png` / `make_course_layout.py`: L字コース上面図と生成スクリプト
   - Markdown原稿（`EXPERIMENT_PLAN_JA.md`, `CONSENT_FORM_JA.md`）と印刷CSS（`plan_print.css`）
