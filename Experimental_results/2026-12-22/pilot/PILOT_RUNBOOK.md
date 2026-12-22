@@ -191,12 +191,17 @@ cp ~/odom_<日付>_<ID>_*.csv ~/Downloads/
 5. 評定・ノート・寸法メモを回収。
 6. まとめてこのマシンの`~/Downloads`へコピー。
 
-## 5. 解析への入力
+## 5. 解析への入力と解析スクリプト
 
 - 条件ごとの intent JSONL / motion / status / odom CSV
 - 評定CSV（NASA-TLX・気づき・距離感・不快感）／選好
 - 試行ノート（介入・接触・注意点）
 - 実測したコース寸法、条件順、被験者IDと条件の対応
+
+解析は [analysis/README.md](analysis/README.md) の3スクリプト（オフライン、制御・FFB非接続）:
+- `analysis/analyze_approaches.py`: intent JSONL → アプローチごとのΔyaw_away・回避開始・危険方向操作・最小横位置 → `approaches.csv`
+- `analysis/lane_deviation.py`: odom pose CSV → 周回ごとのレーン逸脱（`--turn right`、`--skip-laps 1`）→ `lane.csv`
+- `analysis/summarize_ratings.py`: 評定CSV・選好CSV → 条件別記述統計、Wilcoxon（Holm）、選好集計
 
 ## 6. うまく行かないときのチェック
 

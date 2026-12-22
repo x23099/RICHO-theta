@@ -59,3 +59,12 @@ adapterの`MAG`を 0.05 → 0.25 に変えて、気づきやすさと不快感�
 - 手順書: [pilot/PILOT_RUNBOOK.md](pilot/PILOT_RUNBOOK.md)（幾何パイロット→素な被験者1名のN/V/R予備、条件ごとのコマンド、安全チェック、回収）
 - 評定: [pilot/forms/](pilot/forms/)（NASA-TLX Raw TLX、気づき・距離感・不快感1〜5、選好、試行ノート、条件順6パターン、CSVテンプレート）
 
+## 7. 解析スクリプト（同日・追記）
+
+- [pilot/analysis/README.md](pilot/analysis/README.md): 予備・本実験用のオフライン解析3本（制御・FFBには触れない）。
+  - `analyze_approaches.py`: intent JSONLからアプローチ抽出（TTC 4秒アンカー）、Δyaw_away（1.0 s主、0.5/2.0 s感度）、
+    回避開始時間、即時回避率、危険方向操作率、`|left_m|`最小、警告/确认/publish有無。
+  - `lane_deviation.py`: odom pose CSVからL字レーン中心線に対する横ずれ・境界超過（車体端）・逸脱0/1。手押し戻しは周回に数えない。
+  - `summarize_ratings.py`: NASA-TLX・気づき・距離感・不快感の条件別記述統計、N−R/N−V/R−Vの対応Wilcoxon（Holm）、選好集計。
+- テスト: `tests/test_pilot_analysis.py`（29件）。全テスト2399件OK（skip 6）。
+
