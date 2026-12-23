@@ -1801,6 +1801,7 @@ class CenterViewWidget(QWidget):
         minimap_image_offset_x,
         minimap_image_offset_y,
         aiformula_mode=False,
+        show_bev=False,
     ):
         super().__init__()
 
@@ -1842,11 +1843,13 @@ class CenterViewWidget(QWidget):
         self.video_label.setParent(self)
         self.dashboard.setParent(self)
 
-        # バックミラーと俯瞰映像(BEV)は非表示にする
+        # バックミラーは非表示にする.
         self.rear_label.setParent(self)
         self.rear_label.hide()
+        # 俯瞰映像(BEV)は既定で非表示. --show-bev 指定時のみ表示する.
         self.bev_label.setParent(self)
-        self.bev_label.hide()
+        if not show_bev:
+            self.bev_label.hide()
 
         # オーバーレイを前面に出す.
         self.dashboard.raise_()
@@ -2351,6 +2354,7 @@ class ThetaDriverUI(QWidget):
             minimap_image_offset_x=self.args.minimap_image_offset_x,
             minimap_image_offset_y=self.args.minimap_image_offset_y,
             aiformula_mode=self.args.aiformula,
+            show_bev=self.args.show_bev,
         )
 
         self.center_widget.setMinimumSize(self.args.front_width, self.args.front_height)
@@ -2771,6 +2775,8 @@ def main():
     parser.add_argument("--fullscreen", action="store_true")
     parser.add_argument("--aiformula", action="store_true", help="Run in aiformula mode with smaller window size constraints")
     parser.add_argument("--hide-path", action="store_true", help="Hide predicted path on startup")
+    parser.add_argument("--show-bev", action="store_true",
+                        help="Show the bird's-eye view (BEV) at the bottom right (default: hidden)")
     parser.add_argument("--interpolation", choices=["linear", "nearest"], default="linear")
     
     # Dummy args

@@ -79,8 +79,10 @@ GPU_PY=$HOME/yopi_ws/RICHO-theta/yolo-env/bin/python3
 WEIGHTS=$HOME/Downloads/cone_distance_v03.pt
 ```
 ```bash
-bash src/start_theta_receive_rtc.sh --motion-distance --motion-python "$GPU_PY" --motion-weights "$WEIGHTS" --motion-profile Experimental_results/2026-11-09/cone_motion_evaluation_r01/prepared_r01/motion_profile_r01.json --motion-output-dir recordings/<日付>/geom_motion_01 --motion-target-roi 150 0 450 720 --motion-experimental-rigid-mount --cone-ffb-intent-dir recordings/<日付>/geom_intent_01 --cone-ffb-calibration Experimental_results/2026-11-23/cone_intent_eval_r01/live_calibration_r01.json
+bash src/start_theta_receive_rtc.sh --motion-distance --motion-python "$GPU_PY" --motion-weights "$WEIGHTS" --motion-profile Experimental_results/2026-11-09/cone_motion_evaluation_r01/prepared_r01/motion_profile_r01.json --motion-output-dir recordings/<日付>/geom_motion_01 --motion-target-roi 150 0 450 720 --motion-experimental-rigid-mount --cone-ffb-intent-dir recordings/<日付>/geom_intent_01 --cone-ffb-calibration Experimental_results/2026-11-23/cone_intent_eval_r01/live_calibration_r01.json --show-bev
 ```
+- `--show-bev` を付けると受信UIの右下（メーターの右側）に**俯瞰映像（BIRD'S-EYE VIEW）**が表示される（THETA魚眼の真下展開＋走行予測線、既定は非表示）。
+  幾何確認で使う。被験者実験（§3）では条件間で表示を揃えるため付けない（既定のまま）。
 T-odomの出力は `~/odom_<日付>_geom.csv`。
 
 **確認項目**:
@@ -89,6 +91,7 @@ T-odomの出力は `~/odom_<日付>_geom.csv`。
 3. コーン1を左へよけて通過 → 旋回 → 区画2で赤コーンが検出され `dir=-1`。旋回中に早すぎる警告が出ない。
 4. 区画2終端で停止できる。壁と車体が干渉しない。
 5. ログ（intent JSONL、motion、odom CSV）が取れている。
+6. `--show-bev` で右下に俯瞰映像（BEV）が表示される（ロボット周囲・走行予測線）。
 - 問題があればコーン位置・区画長・壁の遮蔽を調整。実測寸法をメモ。
 
 ## 3. 予備（素な被験者1名）
