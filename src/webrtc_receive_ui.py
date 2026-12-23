@@ -1781,6 +1781,28 @@ class MiniMapWidget(QWidget):
         painter.drawRoundedRect(self.rect().adjusted(3, 3, -4, -4), 15, 15)
 
 
+def place_bev_geometry(*, width, gap, dash_x, dash_w, video_x, video_w,
+                       bev_w, bev_h, dash_y, min_w=120):
+    """Place the BEV label beside the dashboard without overlapping it.
+
+    Preferred position: right-aligned with the front video (the original
+    position). If that overlaps the dashboard, move right of the dashboard.
+    If the widget is too narrow, shrink the BEV width down to min_w and keep
+    it inside the widget. Returns (x, y, w, h).
+    """
+    min_x = dash_x + dash_w + gap
+    right_aligned_x = video_x + video_w - bev_w
+    x = max(min_x, right_aligned_x)
+    if x + bev_w <= width - gap:
+        return x, dash_y, bev_w, bev_h
+    available = width - gap - min_x
+    if available >= min_w:
+        out_w = min(bev_w, available)
+        return min_x, dash_y, out_w, bev_h
+    out_w = min(min_w, max(1, width - 2 * gap))
+    return max(gap, width - gap - out_w), dash_y, out_w, bev_h
+
+
 class CenterViewWidget(QWidget):
     def __init__(
         self,
@@ -1917,13 +1939,15 @@ class CenterViewWidget(QWidget):
             dash_h,
         )
 
-        # 俯瞰映像はフロントカメラの右端 (video_x + video_w) に揃え、
-        # メーターと同じ高さ (dash_h) で表示する.
-        bev_w = self.bev_width
-        bev_h = dash_h
-        bev_x = video_x + video_w - bev_w
-        bev_y = dash_y
-
+        # 俯瞰映像はフロントカメラの右端 (video_x + video_w) に揃える.
+        # メーターと重なる場合はメーターの右側へずらし、収まらなければ幅を縮小する.
+        bev_x, bev_y, bev_w, bev_h = place_bev_geometry(
+            width=self.width(), gap=gap,
+            dash_x=dash_x, dash_w=dash_w,
+            video_x=video_x, video_w=video_w,
+            bev_w=self.bev_width, bev_h=dash_h,
+            dash_y=dash_y,
+        )
         self.bev_label.setGeometry(
             bev_x,
             bev_y,

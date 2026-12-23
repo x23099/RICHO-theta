@@ -101,5 +101,59 @@ class ShowBevOptionTests(unittest.TestCase):
         self.assertIn("self.bev_map = make_theta_bev_map(", source)
 
 
+def load_place_helper():
+    node = next(item for item in ast.parse(SOURCE).body
+                if isinstance(item, ast.FunctionDef)
+                and item.name == "place_bev_geometry")
+    scope = {}
+    exec(compile(ast.Module(body=[node], type_ignores=[]), "bev_layout", "exec"), scope)
+    return scope["place_bev_geometry"]
+
+
+class BevLayoutTests(unittest.TestCase):
+    def test_no_overlap_when_video_right_edge_overlaps_dashboard(self):
+        place = load_place_helper()
+        x, y, w, h = place(width=1600, gap=8, dash_x=431, dash_w=649,
+                           video_x=431, video_w=738, bev_w=300, bev_h=251,
+                           dash_y=360)
+        self.assertEqual((x, y, w, h), (1088, 360, 300, 251))
+        self.assertGreaterEqual(x, 431 + 649 + 8)
+        self.assertLessEqual(x + w, 1600 - 8)
+
+    def test_keeps_right_alignment_when_room_right_of_dashboard(self):
+        place = load_place_helper()
+        x, y, w, h = place(width=2000, gap=8, dash_x=100, dash_w=649,
+                           video_x=100, video_w=1400, bev_w=300, bev_h=251,
+                           dash_y=300)
+        self.assertEqual((x, y, w, h), (1200, 300, 300, 251))
+        self.assertGreater(x, 100 + 649 + 8)
+
+    def test_shrinks_to_fit_narrow_widget_without_overlap(self):
+        place = load_place_helper()
+        x, y, w, h = place(width=1120, gap=8, dash_x=164, dash_w=649,
+                           video_x=164, video_w=791, bev_w=300, bev_h=251,
+                           dash_y=461)
+        self.assertEqual(x, 164 + 649 + 8)
+        self.assertEqual(w, 1120 - 8 - x)
+        self.assertLessEqual(x + w, 1120 - 8)
+        self.assertEqual((y, h), (461, 251))
+
+    def test_extreme_narrow_keeps_min_width_inside_widget(self):
+        place = load_place_helper()
+        x, y, w, h = place(width=800, gap=8, dash_x=72, dash_w=649,
+                           video_x=72, video_w=720, bev_w=300, bev_h=251,
+                           dash_y=441)
+        self.assertEqual(w, 120)
+        self.assertGreaterEqual(x, 8)
+        self.assertLessEqual(x + w, 800 - 8)
+
+    def test_resize_event_uses_place_bev_geometry(self):
+        node = selected_node("CenterViewWidget", "resizeEvent")
+        source = ast.unparse(node)
+        self.assertIn("place_bev_geometry", source)
+        self.assertIn("width=self.width()", source)
+        self.assertNotIn("bev_x = video_x + video_w - bev_w", source)
+
+
 if __name__ == "__main__":
     unittest.main()
