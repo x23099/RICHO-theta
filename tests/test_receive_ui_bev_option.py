@@ -64,7 +64,8 @@ class ShowBevOptionTests(unittest.TestCase):
         if "default" in keywords:
             self.assertIsInstance(keywords["default"], ast.Constant)
             self.assertIs(keywords["default"].value, False)
-        self.assertIn("bird's-eye view", ast.unparse(keywords["help"]).lower())
+        help_text = ast.unparse(keywords["help"]).lower()
+        self.assertIn("floor-projection", help_text)
 
     def test_init_ui_passes_show_bev_to_center_widget(self):
         node = selected_node("ThetaDriverUI", "init_ui")
@@ -125,6 +126,27 @@ class ShowBevOptionTests(unittest.TestCase):
         self.assertIn("set_bev_image(bev_view)", update_src)
         self.assertNotIn("self.bev_map", SOURCE)
 
+    def test_hide_motion_label_option_and_hiding_in_init_ui(self):
+        parser_node = ast.parse(SOURCE)
+        found = []
+        for item in ast.walk(parser_node):
+            if not isinstance(item, ast.Call) or call_name(item) != "add_argument":
+                continue
+            if (item.args and isinstance(item.args[0], ast.Constant)
+                    and item.args[0].value == "--hide-motion-label"):
+                found.append(item)
+        self.assertEqual(len(found), 1)
+        keywords = {kw.arg: kw.value for kw in found[0].keywords}
+        self.assertIsInstance(keywords.get("action"), ast.Constant)
+        self.assertEqual(keywords["action"].value, "store_true")
+        init_src = ast.unparse(selected_node("ThetaDriverUI", "init_ui"))
+        self.assertIn("self.args.hide_motion_label", init_src)
+        self.assertIn("self.motion_label.hide()", init_src)
+        # The motion label must still be created/registered so update_frame
+        # and intent logging keep working.
+        self.assertIn("outer.addWidget(self.motion_label)", init_src)
+        self.assertIn("self.motion_label.setTextFormat(Qt.PlainText)", init_src)
+
 
 class FloorBevHelpersTests(unittest.TestCase):
     def params(self):
@@ -180,15 +202,17 @@ class FloorBevHelpersTests(unittest.TestCase):
         for width, height in sizes:
             with self.subTest(size=(width, height)):
                 layout = fb.layout_bev_screen(
-                    width, height, margin=8, gap=8, bev_frac=0.22,
+                    width, height, margin=8, gap=8, bev_frac=0.27,
                     dashboard_logical=(980, 380), default_dash_scale=0.663)
                 bx, by, bw, bh = layout["bev"]
                 vx, vy, vw, vh = layout["video"]
                 dx, dy, dw, dh = layout["dashboard"]
-                # BEV is the left column, smaller than bird_eye's main panel.
+                # BEV is the left column, smaller than bird_eye's main panel,
+                # vertically centred in the widget.
                 self.assertLess(bx + bw, vx)
-                self.assertLessEqual(bw, max(160, int(width * 0.22)) + 1)
+                self.assertLessEqual(bw, max(160, int(width * 0.27)) + 2)
                 self.assertAlmostEqual(bw / bh, 5.0 / 6.0, places=2)
+                self.assertLessEqual(abs((by + bh / 2.0) - height / 2.0), 1.0)
                 # Front view is 16:9 on top of the right column.
                 self.assertAlmostEqual(vw / vh, 16.0 / 9.0, places=2)
                 self.assertGreater(vw, 0)
@@ -212,7 +236,7 @@ class FloorBevHelpersTests(unittest.TestCase):
                 self.assertFalse(_overlap((vx, vy, vw, vh), (dx, dy, dw, dh)))
 
     def test_layout_bev_screen_enlarges_front_view(self):
-        layout = fb.layout_bev_screen(1600, 690, margin=8, gap=8, bev_frac=0.22,
+        layout = fb.layout_bev_screen(1600, 690, margin=8, gap=8, bev_frac=0.27,
                                       dashboard_logical=(980, 380),
                                       default_dash_scale=0.663)
         vx, vy, vw, vh = layout["video"]
@@ -220,8 +244,10 @@ class FloorBevHelpersTests(unittest.TestCase):
         self.assertGreater(vw, 800)
         self.assertGreater(vh, 440)
         self.assertLess(layout["dashboard"][3], 251)
-        # BEV smaller than bird_eye.py's left panel (~40% of the width).
-        self.assertLess(layout["bev"][2], int(1600 * 0.25))
+        # BEV larger than the previous 22% layout but still smaller than
+        # bird_eye.py's left panel (~40% of the width).
+        self.assertEqual(layout["bev"][2], 432)
+        self.assertLess(layout["bev"][2], int(1600 * 0.30))
 
     def test_draw_floor_bev_draws_robot_path_scale_and_cone(self):
         params = self.params()

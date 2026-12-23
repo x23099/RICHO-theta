@@ -1885,7 +1885,7 @@ class CenterViewWidget(QWidget):
         """bird_eye.py 風の構成: 左に俯瞰(BEV)、右上に正面映像、右下にメーター."""
         layout = layout_bev_screen(
             self.width(), self.height(), margin=top_margin, gap=gap,
-            bev_frac=0.22,
+            bev_frac=0.27,
             dashboard_logical=(self.dashboard.logical_width,
                                self.dashboard.logical_height),
             default_dash_scale=self._default_display_scale,
@@ -2413,6 +2413,9 @@ class ThetaDriverUI(QWidget):
             self.motion_label.setStyleSheet("color: #ffdd55; font-size: 13px; padding: 8px;")
             self.motion_label.setWordWrap(True)
             outer.addWidget(self.motion_label)
+            if self.args.hide_motion_label:
+                # 非表示にすると余った高さがメイン表示へ回る（計測・ログは継続）.
+                self.motion_label.hide()
             self.setLayout(outer)
         else:
             self.setLayout(layout)
@@ -2841,7 +2844,9 @@ def main():
     parser.add_argument("--aiformula", action="store_true", help="Run in aiformula mode with smaller window size constraints")
     parser.add_argument("--hide-path", action="store_true", help="Hide predicted path on startup")
     parser.add_argument("--show-bev", action="store_true",
-                        help="Show the bird's-eye view (BEV) at the bottom right (default: hidden)")
+                        help="Show the floor-projection BEV layout (left column; default: hidden)")
+    parser.add_argument("--hide-motion-label", action="store_true",
+                        help="Hide the yellow motion/range status text below the main view")
     parser.add_argument("--interpolation", choices=["linear", "nearest"], default="linear")
     
     # Dummy args

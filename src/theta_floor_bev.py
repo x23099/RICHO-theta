@@ -399,15 +399,16 @@ def draw_floor_bev(bev_img, params, scale, *, path_points=(), cone=None,
     return bev_img
 
 
-def layout_bev_screen(width, height, *, margin=8, gap=8, bev_frac=0.22,
+def layout_bev_screen(width, height, *, margin=8, gap=8, bev_frac=0.27,
                       min_bev_w=160, dashboard_logical=(980, 380),
                       default_dash_scale=0.663, dash_height_frac=0.30,
                       min_dash_scale=0.45):
     """Bird_eye-style receiver layout with a smaller BEV and larger front view.
 
     Left column: floor-projection BEV (aspect 5:6, about ``bev_frac`` of the
-    width). Right column: front view (16:9) on top and the dashboard meters
-    below it (where bird_eye.py shows the raw dual-fisheye panel).
+    width, vertically centred in the column). Right column: front view (16:9)
+    on top and the dashboard meters below it (where bird_eye.py shows the raw
+    dual-fisheye panel).
     The dashboard is scaled down (at most ``dash_height_frac`` of the height)
     so the front view gets more vertical space.
 
@@ -427,7 +428,8 @@ def layout_bev_screen(width, height, *, margin=8, gap=8, bev_frac=0.22,
     if bev_h > content_h:
         bev_h = content_h
         bev_w = max(1, int(round(bev_h * BEV_ASPECT)))
-    bev = (margin, margin, bev_w, bev_h)
+    bev_y = margin + max(0, (content_h - bev_h) // 2)
+    bev = (margin, int(bev_y), bev_w, bev_h)
 
     right_x = margin + bev_w + gap
     right_w = max(1, width - margin - right_x)

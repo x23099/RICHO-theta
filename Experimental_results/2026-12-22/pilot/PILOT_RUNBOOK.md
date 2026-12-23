@@ -81,7 +81,7 @@ WEIGHTS=$HOME/Downloads/cone_distance_v03.pt
 ```bash
 bash src/start_theta_receive_rtc.sh --motion-distance --motion-python "$GPU_PY" --motion-weights "$WEIGHTS" --motion-profile Experimental_results/2026-11-09/cone_motion_evaluation_r01/prepared_r01/motion_profile_r01.json --motion-output-dir recordings/<日付>/geom_motion_01 --motion-target-roi 150 0 450 720 --motion-experimental-rigid-mount --cone-ffb-intent-dir recordings/<日付>/geom_intent_01 --cone-ffb-calibration Experimental_results/2026-11-23/cone_intent_eval_r01/live_calibration_r01.json --show-bev
 ```
-- `--show-bev` を付けると **bird_eye.py 風の構成**に切り替わる: 左に床面投影の俯瞰映像（`src/bird_eye_config.json` の較正値、ロボット外形・ガイド線・走行予測線・コーン検出マーカー・0.5 mスケールバー）、右上に正面映像（横画面を大きく）、右下（bird_eye.pyの魚眼映像の位置）にメーター。俯瞰は幅の約22%の左列で、bird_eye.pyより小さめ。既定は従来配置（俯瞰なし）のまま。
+- `--show-bev` を付けると **bird_eye.py 風の構成**に切り替わる: 左に床面投影の俯瞰映像（`src/bird_eye_config.json` の較正値、ロボット外形・ガイド線・走行予測線・コーン検出マーカー・0.5 mスケールバー）、右上に正面映像（横画面を大きく）、右下（bird_eye.pyの魚眼映像の位置）にメーター。俯瞰は幅の約27%の左列・上下中央で、bird_eye.pyより小さめ。`--hide-motion-label` を併用すると画面下の黄色い測距・意図テキストを隠し、その分メイン表示が広がる（ログは継続）。既定は従来配置（俯瞰なし・黄色テキスト表示）のまま。
   幾何確認で使う。被験者実験（§3）では条件間で表示を揃えるため付けない（既定のまま）。
 T-odomの出力は `~/odom_<日付>_geom.csv`。
 
