@@ -38,6 +38,12 @@ if (
 
 import cv2
 import numpy as np
+from theta_floor_bev import (
+    build_floor_bev_map,
+    draw_floor_bev,
+    floor_bev_params_from_dict,
+    place_floor_bev,
+)
 
 import rclpy
 from rclpy.node import Node
@@ -1781,28 +1787,6 @@ class MiniMapWidget(QWidget):
         painter.drawRoundedRect(self.rect().adjusted(3, 3, -4, -4), 15, 15)
 
 
-def place_bev_geometry(*, width, gap, dash_x, dash_w, video_x, video_w,
-                       bev_w, bev_h, dash_y, min_w=120):
-    """Place the BEV label beside the dashboard without overlapping it.
-
-    Preferred position: right-aligned with the front video (the original
-    position). If that overlaps the dashboard, move right of the dashboard.
-    If the widget is too narrow, shrink the BEV width down to min_w and keep
-    it inside the widget. Returns (x, y, w, h).
-    """
-    min_x = dash_x + dash_w + gap
-    right_aligned_x = video_x + video_w - bev_w
-    x = max(min_x, right_aligned_x)
-    if x + bev_w <= width - gap:
-        return x, dash_y, bev_w, bev_h
-    available = width - gap - min_x
-    if available >= min_w:
-        out_w = min(bev_w, available)
-        return min_x, dash_y, out_w, bev_h
-    out_w = min(min_w, max(1, width - 2 * gap))
-    return max(gap, width - gap - out_w), dash_y, out_w, bev_h
-
-
 class CenterViewWidget(QWidget):
     def __init__(
         self,
@@ -1830,20 +1814,19 @@ class CenterViewWidget(QWidget):
         self.video_label = VideoLabel("FRONT")
         self.rear_label = VideoLabel("BACK MIRROR")
 
-        # 画面幅（フロント解像度）が小さい場合はメーターと俯瞰映像を縮小する
+        # 画面幅（フロント解像度）が小さい場合はメーターを縮小する
         if width <= 900:
             self.display_scale = 0.45
-            self.bev_width = 200
         else:
             self.display_scale = 0.663
-            self.bev_width = 300
 
         self.dashboard = ClassicDashboardWidget(
             max_speed_kmh=max_speed_kmh,
             speed_scale=speed_scale,
             display_scale=self.display_scale,
         )
-        self.bev_label = BEVVideoLabel("BIRD'S-EYE VIEW")
+        self.bev_label = VideoLabel("BIRD'S EYE VIEW (TOP-DOWN FLOOR PROJECTION)")
+        self.show_bev = show_bev
 
         # ミニマップは表示しない.
         self.minimap = None
@@ -1939,21 +1922,21 @@ class CenterViewWidget(QWidget):
             dash_h,
         )
 
-        # 俯瞰映像はフロントカメラの右端 (video_x + video_w) に揃える.
-        # メーターと重なる場合はメーターの右側へずらし、収まらなければ幅を縮小する.
-        bev_x, bev_y, bev_w, bev_h = place_bev_geometry(
-            width=self.width(), gap=gap,
-            dash_x=dash_x, dash_w=dash_w,
-            video_x=video_x, video_w=video_w,
-            bev_w=self.bev_width, bev_h=dash_h,
-            dash_y=dash_y,
-        )
-        self.bev_label.setGeometry(
-            bev_x,
-            bev_y,
-            bev_w,
-            bev_h,
-        )
+        # 俯瞰映像（bird_eye.py と同じ床面投影 BEV）は --show-bev のときだけ配置する.
+        # 正面映像・メーターと重ならない位置（右下）に置く.
+        if self.show_bev:
+            bev_x, bev_y, bev_w, bev_h = place_floor_bev(
+                width=self.width(), height=self.height(),
+                gap=gap, top_margin=top_margin,
+                dash_x=dash_x, dash_w=dash_w, dash_h=dash_h, dash_y=dash_y,
+                video_x=video_x, video_w=video_w,
+            )
+            self.bev_label.setGeometry(
+                int(bev_x),
+                int(bev_y),
+                int(bev_w),
+                int(bev_h),
+            )
 
     def set_front_image(self, frame_bgr):
         self.video_label.set_cv_image(frame_bgr)
@@ -2244,6 +2227,7 @@ class ThetaDriverUI(QWidget):
         self.car_offset_z = 0.0
 
         # bird_eye_config.json があれば読み込んでパラメータを上書きする
+        self._floor_bev_params = floor_bev_params_from_dict({})
         config_candidates = [
             "bird_eye_config.json",
             "src/bird_eye_config.json",
@@ -2258,6 +2242,7 @@ class ThetaDriverUI(QWidget):
                         self.camera_pitch_deg = config.get("pitch_deg", self.camera_pitch_deg)
                         self.car_offset_x = config.get("car_offset_x", self.car_offset_x)
                         self.car_offset_z = config.get("car_offset_z", self.car_offset_z)
+                        self._floor_bev_params = floor_bev_params_from_dict(config)
                         logger.info(f"Loaded camera config from {path}: height={self.camera_height}, pitch={self.camera_pitch_deg}, offset_x={self.car_offset_x}, offset_z={self.car_offset_z}")
                         break
                 except Exception as e:
@@ -2285,9 +2270,8 @@ class ThetaDriverUI(QWidget):
             self.in_w, self.in_h, args.mirror_width, args.mirror_height,
             yaw_deg=args.right_mirror_yaw, fov_deg=args.mirror_fov, front_lens=args.front_lens, roll_deg=args.roll
         )
-        self.bev_map = make_theta_bev_map(
-            self.in_w, self.in_h, out_w=300, out_h=251, fov_deg=180.0, front_lens=args.front_lens
-        )
+        # 床面投影 BEV（bird_eye.py と同方式）は表示サイズに合わせて遅延生成する.
+        self._floor_bev_state = None  # (out_w, out_h, map_x, map_y, scale)
         
         self.init_ui()
         
@@ -2716,24 +2700,56 @@ class ThetaDriverUI(QWidget):
             borderMode=cv2.BORDER_CONSTANT,
         )
 
-        # 2. 俯瞰ビュー(BEV)展開
-        bev_view = cv2.remap(
-            frame,
-            self.bev_map[0],
-            self.bev_map[1],
-            interpolation=interp,
-            borderMode=cv2.BORDER_CONSTANT,
-        )
+        # 2. 俯瞰ビュー(BEV): bird_eye.py と同じ床面投影（--show-bev のときだけ）
+        bev_view = None
+        center = getattr(self, "center_widget", None)
+        bev_label = getattr(center, "bev_label", None) if center is not None else None
+        if (getattr(center, "show_bev", False) and bev_label is not None
+                and not bev_label.isHidden()):
+            out_w, out_h = int(bev_label.width()), int(bev_label.height())
+            if out_w >= 16 and out_h >= 16:
+                state = getattr(self, "_floor_bev_state", None)
+                if state is None or state[0] != out_w or state[1] != out_h:
+                    map_x, map_y, bev_scale = build_floor_bev_map(
+                        self.in_w, self.in_h, out_w, out_h,
+                        getattr(self, "_floor_bev_params", {}))
+                    state = (out_w, out_h, map_x, map_y, bev_scale)
+                    self._floor_bev_state = state
+                _, _, map_x, map_y, bev_scale = state
+                bev_view = cv2.remap(
+                    frame, map_x, map_y, interpolation=interp,
+                    borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0),
+                )
+                risk_level = "CLEAR"
+                cone = None
+                intent = getattr(self, "cone_ffb_intent", None)
+                record = getattr(intent, "last_record", None) if intent is not None else None
+                if isinstance(record, dict):
+                    risk_level = str(record.get("risk_level") or "CLEAR")
+                    left_m, forward_m, range_m = (record.get("left_m"),
+                                                  record.get("forward_m"),
+                                                  record.get("range_m"))
+                    if all(isinstance(v, (int, float)) and math.isfinite(v)
+                           for v in (left_m, forward_m, range_m)):
+                        cone = dict(left_m=float(left_m), forward_m=float(forward_m),
+                                    range_m=float(range_m), risk_level=risk_level,
+                                    confirmed=bool(record.get("confirmed")),
+                                    direction=record.get("direction"))
+                path_points = (self.odom_node.predict_path_points(
+                    prediction_time=3.5, dt=0.05) if self.show_path else [])
+                draw_floor_bev(
+                    bev_view, getattr(self, "_floor_bev_params", {}), bev_scale,
+                    path_points=path_points, cone=cone, risk_level=risk_level,
+                )
 
-        # 3. 走行予測線の描画
+        # 3. 走行予測線の描画（フロントビュー）
         if self.show_path:
-            points = self.odom_node.predict_path_points(prediction_time=3.5, dt=0.05)
             front_view = self.draw_predicted_path_on_front_view(front_view)
-            bev_view = self.draw_predicted_path_on_bev_view(bev_view)
 
         # 4. GUIへのセット
         self.center_widget.set_front_image(front_view)
-        self.center_widget.set_bev_image(bev_view)
+        if bev_view is not None:
+            self.center_widget.set_bev_image(bev_view)
 
     def keyPressEvent(self, event: QKeyEvent):
         if event.key() in (Qt.Key_Q, Qt.Key_Escape):

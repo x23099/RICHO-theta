@@ -1,9 +1,21 @@
-"""Source-level checks for the receiver UI --show-bev option (no ROS/Qt start)."""
+"""Tests for the receiver UI --show-bev option and floor-projection BEV helpers."""
 import ast
+import json
+import math
 from pathlib import Path
+import sys
+import tempfile
+import threading
+from types import SimpleNamespace
 import unittest
 
+import cv2
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+import theta_floor_bev as fb  # noqa: E402
+
 UI_PATH = ROOT / "src/webrtc_receive_ui.py"
 SOURCE = UI_PATH.read_text()
 
@@ -43,7 +55,6 @@ class ShowBevOptionTests(unittest.TestCase):
         keywords = {kw.arg: kw.value for kw in call.keywords}
         self.assertIsInstance(keywords.get("action"), ast.Constant)
         self.assertEqual(keywords["action"].value, "store_true")
-        # Default must stay hidden: either no default or default False.
         if "default" in keywords:
             self.assertIsInstance(keywords["default"], ast.Constant)
             self.assertIs(keywords["default"].value, False)
@@ -66,7 +77,6 @@ class ShowBevOptionTests(unittest.TestCase):
         self.assertIsInstance(default_map["show_bev"], ast.Constant)
         self.assertIs(default_map["show_bev"].value, False)
 
-        # Find the direct statement containing self.bev_label.hide().
         parent = {}
         for item in ast.walk(node):
             for child in ast.iter_child_nodes(item):
@@ -81,11 +91,10 @@ class ShowBevOptionTests(unittest.TestCase):
 
         hides = [item for item in ast.walk(node) if is_bev_hide(item)]
         self.assertEqual(len(hides), 1)
-        guard = parent[parent[hides[0]]]  # hide() <- Expr <- If
+        guard = parent[parent[hides[0]]]
         self.assertIsInstance(guard, ast.If)
         self.assertEqual(ast.unparse(guard.test), "not show_bev")
 
-        # The rear label remains hidden unconditionally.
         rear_hides = [
             item for item in node.body
             if isinstance(item, ast.Expr) and isinstance(item.value, ast.Call)
@@ -95,64 +104,193 @@ class ShowBevOptionTests(unittest.TestCase):
             and item.value.func.value.attr == "rear_label"]
         self.assertEqual(len(rear_hides), 1)
 
-    def test_bev_is_still_fed_every_frame(self):
-        source = SOURCE
-        self.assertIn("self.center_widget.set_bev_image(bev_view)", source)
-        self.assertIn("self.bev_map = make_theta_bev_map(", source)
+    def test_resize_event_and_update_frame_use_floor_bev(self):
+        resize_src = ast.unparse(selected_node("CenterViewWidget", "resizeEvent"))
+        self.assertIn("place_floor_bev", resize_src)
+        self.assertNotIn("make_theta_bev_map", resize_src)
+        update_src = ast.unparse(selected_node("ThetaDriverUI", "update_frame"))
+        self.assertIn("build_floor_bev_map", update_src)
+        self.assertIn("draw_floor_bev", update_src)
+        self.assertIn("set_bev_image(bev_view)", update_src)
+        self.assertNotIn("self.bev_map", SOURCE)
 
 
-def load_place_helper():
-    node = next(item for item in ast.parse(SOURCE).body
-                if isinstance(item, ast.FunctionDef)
-                and item.name == "place_bev_geometry")
-    scope = {}
-    exec(compile(ast.Module(body=[node], type_ignores=[]), "bev_layout", "exec"), scope)
-    return scope["place_bev_geometry"]
+class FloorBevHelpersTests(unittest.TestCase):
+    def params(self):
+        return fb.floor_bev_params_from_dict({})
 
+    def test_defaults_match_bird_eye_config(self):
+        config = json.loads((ROOT / "src/bird_eye_config.json").read_text())
+        params = fb.floor_bev_params_from_dict(config)
+        for key in ("camera_height", "scale", "pitch_deg", "roll_deg", "yaw_deg",
+                    "radius_scale", "front_cx_offset", "front_cy_offset",
+                    "back_cx_offset", "back_cy_offset", "car_offset_x",
+                    "car_offset_z", "bowl_curve", "backward_stretch"):
+            self.assertEqual(params[key], float(config[key]), key)
+        self.assertEqual(params["front_lens"], "left")
 
-class BevLayoutTests(unittest.TestCase):
-    def test_no_overlap_when_video_right_edge_overlaps_dashboard(self):
-        place = load_place_helper()
-        x, y, w, h = place(width=1600, gap=8, dash_x=431, dash_w=649,
-                           video_x=431, video_w=738, bev_w=300, bev_h=251,
-                           dash_y=360)
-        self.assertEqual((x, y, w, h), (1088, 360, 300, 251))
-        self.assertGreaterEqual(x, 431 + 649 + 8)
+    def test_params_ignore_bad_values(self):
+        params = fb.floor_bev_params_from_dict(
+            {"scale": 0, "camera_height": True, "pitch_deg": float("nan"),
+             "roll_deg": 3.5, "footprint_shape": "circle", "front_lens": "right"})
+        self.assertEqual(params["scale"], fb.DEFAULTS["scale"])
+        self.assertEqual(params["camera_height"], fb.DEFAULTS["camera_height"])
+        self.assertEqual(params["pitch_deg"], fb.DEFAULTS["pitch_deg"])
+        self.assertEqual(params["roll_deg"], 3.5)
+        self.assertEqual(params["front_lens"], "right")
+
+    def test_load_params_from_file_and_missing_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bird_eye_config.json"
+            path.write_text(json.dumps({"camera_height": 0.61, "scale": 0.01}))
+            params = fb.load_floor_bev_params(path)
+            self.assertEqual(params["camera_height"], 0.61)
+            self.assertEqual(params["scale"], 0.01)
+            defaults = fb.load_floor_bev_params(Path(tmp) / "missing.json")
+            self.assertEqual(defaults, fb.DEFAULTS)
+
+    def test_build_floor_bev_map_shapes_scale_and_center(self):
+        map_x, map_y, scale = fb.build_floor_bev_map(1280, 720, 360, 432, self.params())
+        self.assertEqual(map_x.shape, (432, 360))
+        self.assertEqual(map_y.shape, (432, 360))
+        self.assertEqual(map_x.dtype, np.float32)
+        self.assertAlmostEqual(scale, 0.008 * 500 / 360, places=9)
+        # Centre of the BEV looks at the floor near the vehicle centre: valid sample.
+        self.assertGreaterEqual(float(map_x[216, 180]), 0.0)
+        self.assertGreaterEqual(float(map_y[216, 180]), 0.0)
+        # A point ahead of the robot samples the front (left) fisheye lens;
+        # a point behind samples the back (right) lens.
+        self.assertLess(float(map_x[216 - 20, 180]), 640.0)
+        self.assertGreater(float(map_x[216 + 20, 180]), 640.0)
+
+    def test_place_floor_bev_beside_video_and_fallback(self):
+        # 1600x690 widget: panel sits bottom-right, clear of video and dashboard.
+        x, y, w, h = fb.place_floor_bev(
+            width=1600, height=690, gap=8, top_margin=8,
+            dash_x=422, dash_w=649, dash_h=251, dash_y=441,
+            video_x=422, video_w=738)
+        self.assertGreaterEqual(x, 422 + 738 + 8)
+        self.assertGreaterEqual(x, 422 + 649 + 8)
         self.assertLessEqual(x + w, 1600 - 8)
-
-    def test_keeps_right_alignment_when_room_right_of_dashboard(self):
-        place = load_place_helper()
-        x, y, w, h = place(width=2000, gap=8, dash_x=100, dash_w=649,
-                           video_x=100, video_w=1400, bev_w=300, bev_h=251,
-                           dash_y=300)
-        self.assertEqual((x, y, w, h), (1200, 300, 300, 251))
-        self.assertGreater(x, 100 + 649 + 8)
-
-    def test_shrinks_to_fit_narrow_widget_without_overlap(self):
-        place = load_place_helper()
-        x, y, w, h = place(width=1120, gap=8, dash_x=164, dash_w=649,
-                           video_x=164, video_w=791, bev_w=300, bev_h=251,
-                           dash_y=461)
-        self.assertEqual(x, 164 + 649 + 8)
-        self.assertEqual(w, 1120 - 8 - x)
+        self.assertLessEqual(y + h, 690 - 8)
+        self.assertEqual(h, 432)
+        self.assertEqual(w, 360)
+        # 1120x720 widget: no room beside the video -> bottom row, short panel.
+        x, y, w, h = fb.place_floor_bev(
+            width=1120, height=720, gap=8, top_margin=8,
+            dash_x=164, dash_w=649, dash_h=251, dash_y=461,
+            video_x=164, video_w=791)
+        self.assertEqual(y, 461)
+        self.assertEqual(h, 251)
+        self.assertEqual(w, 209)
+        self.assertGreaterEqual(x, 164 + 649 + 8)
         self.assertLessEqual(x + w, 1120 - 8)
-        self.assertEqual((y, h), (461, 251))
+        # Very narrow window: shrink to stay inside and clear of the dashboard.
+        x, y, w, h = fb.place_floor_bev(
+            width=900, height=700, gap=8, top_margin=8,
+            dash_x=72, dash_w=649, dash_h=251, dash_y=441,
+            video_x=72, video_w=720)
+        self.assertGreaterEqual(x, 72 + 649 + 8)
+        self.assertLessEqual(x + w, 900 - 8)
+        self.assertGreaterEqual(w, 120)
+        self.assertLessEqual(y + h, 700 - 8)
 
-    def test_extreme_narrow_keeps_min_width_inside_widget(self):
-        place = load_place_helper()
-        x, y, w, h = place(width=800, gap=8, dash_x=72, dash_w=649,
-                           video_x=72, video_w=720, bev_w=300, bev_h=251,
-                           dash_y=441)
-        self.assertEqual(w, 120)
-        self.assertGreaterEqual(x, 8)
-        self.assertLessEqual(x + w, 800 - 8)
+    def test_draw_floor_bev_draws_robot_path_scale_and_cone(self):
+        params = self.params()
+        img = np.zeros((432, 360, 3), dtype=np.uint8)
+        scale = 0.008 * 500 / 360
+        path = [(0.05 * i, 0.0, 0.0) for i in range(1, 31)]
+        cone = dict(left_m=0.18, forward_m=1.0, range_m=1.016, risk_level="CLEAR")
+        out = fb.draw_floor_bev(img, params, scale, path_points=path, cone=cone,
+                                risk_level="CLEAR")
+        self.assertIs(out, img)
+        self.assertGreater(int(img.sum()), 0)
+        # Robot centre is drawn with the cyan footprint outline / dark fill.
+        rx = int(round(180 + params["car_offset_x"] / scale))
+        ry = int(round(216 - params["car_offset_z"] / scale))
+        self.assertTrue(img[ry - 10:ry + 11, rx - 10:rx + 11].sum() > 0)
+        # Cone marker is drawn at (left, forward) relative to the robot centre.
+        px = int(round(rx - 0.18 / scale))
+        py = int(round(ry - 1.0 / scale))
+        patch = img[py - 10:py + 11, px - 10:px + 11]
+        self.assertTrue(patch.sum() > 0)
+        # Path band ahead of the robot changes pixels up-screen.
+        self.assertTrue(img[ry - 80:ry - 40, rx - 10:rx + 10].sum() > 0)
+        # Scale bar exists near the bottom-left.
+        self.assertTrue(img[-20:-5, 0:40].sum() > 0)
 
-    def test_resize_event_uses_place_bev_geometry(self):
-        node = selected_node("CenterViewWidget", "resizeEvent")
-        source = ast.unparse(node)
-        self.assertIn("place_bev_geometry", source)
-        self.assertIn("width=self.width()", source)
-        self.assertNotIn("bev_x = video_x + video_w - bev_w", source)
+    def test_draw_floor_bev_handles_empty_path_and_invalid_cone(self):
+        img = np.zeros((240, 200, 3), dtype=np.uint8)
+        scale = 0.008 * 500 / 200
+        fb.draw_floor_bev(img, self.params(), scale, path_points=[],
+                          cone=dict(left_m=float("nan"), forward_m=1.0))
+        self.assertGreater(int(img.sum()), 0)
+        # Path only, no cone.
+        img2 = np.zeros((240, 200, 3), dtype=np.uint8)
+        fb.draw_floor_bev(img2, self.params(), scale,
+                          path_points=[(0.1, 0.0, 0.0), (0.2, 0.0, 0.0)])
+        self.assertGreater(int(img2.sum()), 0)
+
+
+class UpdateFrameBevTests(unittest.TestCase):
+    def test_update_frame_builds_floor_bev_only_when_shown(self):
+        tree = ast.parse(SOURCE)
+        cls = next(n for n in tree.body
+                   if isinstance(n, ast.ClassDef) and n.name == "ThetaDriverUI")
+        node = next(n for n in cls.body
+                    if isinstance(n, ast.FunctionDef) and n.name == "update_frame")
+        scope = dict(cv2=cv2, math=math, np=np,
+                     build_floor_bev_map=fb.build_floor_bev_map,
+                     draw_floor_bev=fb.draw_floor_bev)
+        exec(compile(ast.Module(body=[node], type_ignores=[]), "ui_tick", "exec"), scope)
+
+        class Label:
+            def width(self): return 360
+            def height(self): return 432
+            def isHidden(self): return False
+
+        class Center:
+            show_bev = True
+            bev_label = Label()
+            def __init__(self):
+                self.front = None
+                self.bev = None
+            def set_front_image(self, image): self.front = image
+            def set_bev_image(self, image): self.bev = image
+
+        def fake_ui(show_bev):
+            center = Center()
+            center.show_bev = show_bev
+            return SimpleNamespace(
+                motion=None,
+                args=SimpleNamespace(interpolation="linear"),
+                server_thread=SimpleNamespace(
+                    frame_lock=threading.Lock(),
+                    latest_frame=np.zeros((720, 1280, 3), np.uint8)),
+                front_map=(np.zeros((30, 40), np.float32),
+                           np.zeros((30, 40), np.float32)),
+                center_widget=center,
+                _floor_bev_params=fb.floor_bev_params_from_dict({}),
+                _floor_bev_state=None,
+                in_w=1280, in_h=720, show_path=False,
+                odom_node=SimpleNamespace(
+                    predict_path_points=lambda **kwargs: []),
+                cone_ffb_intent=None,
+            )
+
+        ui = fake_ui(True)
+        scope["update_frame"](ui)
+        self.assertIsNotNone(ui.center_widget.front)
+        self.assertIsNotNone(ui.center_widget.bev)
+        self.assertEqual(ui.center_widget.bev.shape, (432, 360, 3))
+        self.assertEqual(ui._floor_bev_state[0], 360)
+        self.assertEqual(ui._floor_bev_state[1], 432)
+
+        hidden = fake_ui(False)
+        scope["update_frame"](hidden)
+        self.assertIsNotNone(hidden.center_widget.front)
+        self.assertIsNone(hidden.center_widget.bev)
+        self.assertIsNone(hidden._floor_bev_state)
 
 
 if __name__ == "__main__":
