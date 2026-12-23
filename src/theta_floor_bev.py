@@ -399,39 +399,62 @@ def draw_floor_bev(bev_img, params, scale, *, path_points=(), cone=None,
     return bev_img
 
 
-def place_floor_bev(*, width, height, gap, top_margin, dash_x, dash_w, dash_h,
-                    dash_y, video_x, video_w, target_h=432, min_beside_w=240,
-                    min_w=120):
-    """Return (x, y, w, h) for the floor BEV panel.
+def layout_bev_screen(width, height, *, margin=8, gap=8, bev_frac=0.22,
+                      min_bev_w=160, dashboard_logical=(980, 380),
+                      default_dash_scale=0.663, dash_height_frac=0.30,
+                      min_dash_scale=0.45):
+    """Bird_eye-style receiver layout with a smaller BEV and larger front view.
 
-    Preferred: bottom-right, to the right of both the front video and the
-    dashboard (bigger, target height ``target_h``).  If the window has no
-    room beside the video, fall back to the bottom row right of the dashboard
-    with height ``dash_h``.  The panel never overlaps the video or dashboard.
+    Left column: floor-projection BEV (aspect 5:6, about ``bev_frac`` of the
+    width). Right column: front view (16:9) on top and the dashboard meters
+    below it (where bird_eye.py shows the raw dual-fisheye panel).
+    The dashboard is scaled down (at most ``dash_height_frac`` of the height)
+    so the front view gets more vertical space.
+
+    Returns dict(bev=(x,y,w,h), video=(x,y,w,h), dashboard=(x,y,w,h),
+                 dashboard_scale=s). No rectangles overlap each other.
     """
-    # The preferred panel sits to the right of everything else.
-    clear_x = max(video_x + video_w, dash_x + dash_w) + gap
-    avail_w = width - gap - clear_x
-    avail_h = height - top_margin - gap
-    if avail_w >= min_beside_w and avail_h >= dash_h:
-        h = min(int(target_h), int(avail_h), int(avail_w / BEV_ASPECT))
-        w = int(round(h * BEV_ASPECT))
-        if w > avail_w:
-            w = int(avail_w)
-            h = int(round(w / BEV_ASPECT))
-        return width - gap - w, height - gap - h, w, h
+    width = int(width)
+    height = int(height)
+    content_h = max(1, height - 2 * margin)
 
-    # Fallback: bottom row, right of the dashboard (height = dash_h).
-    h = int(dash_h)
-    w = int(round(h * BEV_ASPECT))
-    min_x = max(video_x + video_w, dash_x + dash_w) + gap
-    x = max(dash_x + dash_w + gap, video_x + video_w - w)
-    if x + w > width - gap:
-        available = width - gap - (dash_x + dash_w + gap)
-        if available >= min_w:
-            w = min(w, int(available))
-        else:
-            w = min(min_w, max(1, width - 2 * gap))
-            x = max(gap, width - gap - w)
-        h = min(h, int(round(w / BEV_ASPECT)))
-    return x, int(dash_y), w, h
+    # 1. BEV left column (aspect 5:6), capped by the available height.
+    bev_w = int(round(width * float(bev_frac)))
+    bev_w = max(1, min(bev_w, int(content_h * BEV_ASPECT)))
+    if bev_w < min_bev_w and content_h * BEV_ASPECT >= min_bev_w:
+        bev_w = min_bev_w
+    bev_h = max(1, int(round(bev_w / BEV_ASPECT)))
+    if bev_h > content_h:
+        bev_h = content_h
+        bev_w = max(1, int(round(bev_h * BEV_ASPECT)))
+    bev = (margin, margin, bev_w, bev_h)
+
+    right_x = margin + bev_w + gap
+    right_w = max(1, width - margin - right_x)
+
+    # 2. Dashboard: bottom-right area, scaled to leave room for the front view.
+    lw, lh = float(dashboard_logical[0]), float(dashboard_logical[1])
+    target_h = min(lh * default_dash_scale, dash_height_frac * content_h)
+    scale = min(default_dash_scale, max(min_dash_scale, target_h / lh))
+    dash_w = max(1, int(lw * scale))
+    dash_h = max(1, int(lh * scale))
+    if dash_w > right_w:
+        scale = max(0.2, right_w / lw)
+        dash_w = max(1, int(lw * scale))
+        dash_h = max(1, int(lh * scale))
+
+    # 3. Front view (16:9) on top of the right column.
+    avail_front_h = max(1, content_h - dash_h - gap)
+    front_w = min(right_w, int(avail_front_h * 16.0 / 9.0))
+    front_h = max(1, int(round(front_w * 9.0 / 16.0)))
+    front_x = right_x + (right_w - front_w) // 2
+    front_y = margin
+    video = (int(front_x), int(front_y), int(front_w), int(front_h))
+
+    # 4. Dashboard below the front view, centred in the right column.
+    dash_x = right_x + (right_w - dash_w) // 2
+    dash_y = min(height - margin - dash_h, front_y + front_h + gap)
+    dash_y = max(margin, dash_y)
+    dashboard = (int(dash_x), int(dash_y), int(dash_w), int(dash_h))
+    return dict(bev=bev, video=video, dashboard=dashboard,
+                dashboard_scale=float(scale))

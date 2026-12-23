@@ -42,7 +42,7 @@ from theta_floor_bev import (
     build_floor_bev_map,
     draw_floor_bev,
     floor_bev_params_from_dict,
-    place_floor_bev,
+    layout_bev_screen,
 )
 
 import rclpy
@@ -1169,6 +1169,17 @@ class ClassicDashboardWidget(QWidget):
             int(self.logical_height * self.display_scale),
         )
 
+    def set_display_scale(self, display_scale):
+        """Resize the dashboard for the BEV layout (keeps the same drawing)."""
+        display_scale = float(display_scale)
+        if not display_scale > 0.0:
+            raise ValueError("dashboard display scale must be positive")
+        self.display_scale = display_scale
+        self.setFixedSize(
+            int(self.logical_width * self.display_scale),
+            int(self.logical_height * self.display_scale),
+        )
+
     def set_status(
         self,
         speed_mps,
@@ -1825,6 +1836,7 @@ class CenterViewWidget(QWidget):
             speed_scale=speed_scale,
             display_scale=self.display_scale,
         )
+        self._default_display_scale = self.display_scale
         self.bev_label = VideoLabel("BIRD'S EYE VIEW (TOP-DOWN FLOOR PROJECTION)")
         self.show_bev = show_bev
 
@@ -1862,12 +1874,41 @@ class CenterViewWidget(QWidget):
         self.setStyleSheet("background-color: #050505;")
 
     def resizeEvent(self, event):
+        top_margin = 8
+        gap = 8
+        if self.show_bev:
+            self._resize_with_bev(top_margin, gap)
+        else:
+            self._resize_legacy(top_margin, gap)
+
+    def _resize_with_bev(self, top_margin, gap):
+        """bird_eye.py 風の構成: 左に俯瞰(BEV)、右上に正面映像、右下にメーター."""
+        layout = layout_bev_screen(
+            self.width(), self.height(), margin=top_margin, gap=gap,
+            bev_frac=0.22,
+            dashboard_logical=(self.dashboard.logical_width,
+                               self.dashboard.logical_height),
+            default_dash_scale=self._default_display_scale,
+        )
+        if self.dashboard.display_scale != layout["dashboard_scale"]:
+            self.dashboard.set_display_scale(layout["dashboard_scale"])
+        bev_x, bev_y, bev_w, bev_h = layout["bev"]
+        video_x, video_y, video_w, video_h = layout["video"]
+        dash_x, dash_y, dash_w, dash_h = layout["dashboard"]
+        self.bev_label.setGeometry(bev_x, bev_y, bev_w, bev_h)
+        self.video_label.setGeometry(video_x, video_y, video_w, video_h)
+        self.rear_label.setGeometry(
+            int(video_x + (video_w - self.rear_width) / 2), video_y + 12,
+            self.rear_width, self.rear_height)
+        self.dashboard.setGeometry(dash_x, dash_y, dash_w, dash_h)
+
+    def _resize_legacy(self, top_margin, gap):
+        """--show-bev なしの従来配置: 正面映像を上中央、メーターを下左."""
+        if self.dashboard.display_scale != self._default_display_scale:
+            self.dashboard.set_display_scale(self._default_display_scale)
         # 正面映像を16:9で大きく固定表示する.
         dash_w = self.dashboard.width()
         dash_h = self.dashboard.height()
-
-        top_margin = 8
-        gap = 8
 
         # 1450x800に近い16:9サイズ.
         target_video_w = 1334
@@ -1879,7 +1920,7 @@ class CenterViewWidget(QWidget):
 
         scale_w = available_w / target_video_w
         scale_h = available_h / target_video_h
-        
+
         if self.aiformula_mode:
             scale = min(1.0, scale_w, scale_h)
         else:
@@ -1921,22 +1962,6 @@ class CenterViewWidget(QWidget):
             dash_w,
             dash_h,
         )
-
-        # 俯瞰映像（bird_eye.py と同じ床面投影 BEV）は --show-bev のときだけ配置する.
-        # 正面映像・メーターと重ならない位置（右下）に置く.
-        if self.show_bev:
-            bev_x, bev_y, bev_w, bev_h = place_floor_bev(
-                width=self.width(), height=self.height(),
-                gap=gap, top_margin=top_margin,
-                dash_x=dash_x, dash_w=dash_w, dash_h=dash_h, dash_y=dash_y,
-                video_x=video_x, video_w=video_w,
-            )
-            self.bev_label.setGeometry(
-                int(bev_x),
-                int(bev_y),
-                int(bev_w),
-                int(bev_h),
-            )
 
     def set_front_image(self, frame_bgr):
         self.video_label.set_cv_image(frame_bgr)

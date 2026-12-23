@@ -81,7 +81,7 @@ WEIGHTS=$HOME/Downloads/cone_distance_v03.pt
 ```bash
 bash src/start_theta_receive_rtc.sh --motion-distance --motion-python "$GPU_PY" --motion-weights "$WEIGHTS" --motion-profile Experimental_results/2026-11-09/cone_motion_evaluation_r01/prepared_r01/motion_profile_r01.json --motion-output-dir recordings/<日付>/geom_motion_01 --motion-target-roi 150 0 450 720 --motion-experimental-rigid-mount --cone-ffb-intent-dir recordings/<日付>/geom_intent_01 --cone-ffb-calibration Experimental_results/2026-11-23/cone_intent_eval_r01/live_calibration_r01.json --show-bev
 ```
-- `--show-bev` を付けると受信UIの右下に **bird_eye.py と同じ床面投影の俯瞰映像（TOP-DOWN FLOOR VIEW）** が表示される（`src/bird_eye_config.json` の較正値で床面投影、ロボット外形・ガイド線・走行予測線・コーン検出マーカー・0.5 mスケールバー。既定は非表示）。
+- `--show-bev` を付けると **bird_eye.py 風の構成**に切り替わる: 左に床面投影の俯瞰映像（`src/bird_eye_config.json` の較正値、ロボット外形・ガイド線・走行予測線・コーン検出マーカー・0.5 mスケールバー）、右上に正面映像（横画面を大きく）、右下（bird_eye.pyの魚眼映像の位置）にメーター。俯瞰は幅の約22%の左列で、bird_eye.pyより小さめ。既定は従来配置（俯瞰なし）のまま。
   幾何確認で使う。被験者実験（§3）では条件間で表示を揃えるため付けない（既定のまま）。
 T-odomの出力は `~/odom_<日付>_geom.csv`。
 
@@ -91,7 +91,7 @@ T-odomの出力は `~/odom_<日付>_geom.csv`。
 3. コーン1を左へよけて通過 → 旋回 → 区画2で赤コーンが検出され `dir=-1`。旋回中に早すぎる警告が出ない。
 4. 区画2終端で停止できる。壁と車体が干渉しない。
 5. ログ（intent JSONL、motion、odom CSV）が取れている。
-6. `--show-bev` で右下に床面投影の俯瞰映像（ロボット外形・走行予測線、コーン検出時はその位置マーカーと距離）が表示される。正面映像・メーターとは重ならない。
+6. `--show-bev` で bird_eye.py 風の構成（左に床面投影の俯瞰映像、右上に正面映像、右下にメーター）になり、俯瞰にロボット外形・走行予測線・コーン検出時の位置マーカーと距離が表示される。3つは重ならない。
 - 問題があればコーン位置・区画長・壁の遮蔽を調整。実測寸法をメモ。
 
 ## 3. 予備（素な被験者1名）

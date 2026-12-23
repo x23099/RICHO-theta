@@ -37,6 +37,12 @@ def call_name(call):
     return None
 
 
+def _overlap(a, b):
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    return not (ax + aw <= bx or bx + bw <= ax or ay + ah <= by or by + bh <= ay)
+
+
 class ShowBevOptionTests(unittest.TestCase):
     def test_parser_has_show_bev_flag_default_false(self):
         node = selected_node("main")
@@ -106,8 +112,13 @@ class ShowBevOptionTests(unittest.TestCase):
 
     def test_resize_event_and_update_frame_use_floor_bev(self):
         resize_src = ast.unparse(selected_node("CenterViewWidget", "resizeEvent"))
-        self.assertIn("place_floor_bev", resize_src)
-        self.assertNotIn("make_theta_bev_map", resize_src)
+        self.assertIn("self.show_bev", resize_src)
+        self.assertIn("_resize_with_bev", resize_src)
+        self.assertIn("_resize_legacy", resize_src)
+        bev_src = ast.unparse(selected_node("CenterViewWidget", "_resize_with_bev"))
+        self.assertIn("layout_bev_screen", bev_src)
+        self.assertIn("set_display_scale", bev_src)
+        self.assertNotIn("make_theta_bev_map", bev_src)
         update_src = ast.unparse(selected_node("ThetaDriverUI", "update_frame"))
         self.assertIn("build_floor_bev_map", update_src)
         self.assertIn("draw_floor_bev", update_src)
@@ -163,37 +174,54 @@ class FloorBevHelpersTests(unittest.TestCase):
         self.assertLess(float(map_x[216 - 20, 180]), 640.0)
         self.assertGreater(float(map_x[216 + 20, 180]), 640.0)
 
-    def test_place_floor_bev_beside_video_and_fallback(self):
-        # 1600x690 widget: panel sits bottom-right, clear of video and dashboard.
-        x, y, w, h = fb.place_floor_bev(
-            width=1600, height=690, gap=8, top_margin=8,
-            dash_x=422, dash_w=649, dash_h=251, dash_y=441,
-            video_x=422, video_w=738)
-        self.assertGreaterEqual(x, 422 + 738 + 8)
-        self.assertGreaterEqual(x, 422 + 649 + 8)
-        self.assertLessEqual(x + w, 1600 - 8)
-        self.assertLessEqual(y + h, 690 - 8)
-        self.assertEqual(h, 432)
-        self.assertEqual(w, 360)
-        # 1120x720 widget: no room beside the video -> bottom row, short panel.
-        x, y, w, h = fb.place_floor_bev(
-            width=1120, height=720, gap=8, top_margin=8,
-            dash_x=164, dash_w=649, dash_h=251, dash_y=461,
-            video_x=164, video_w=791)
-        self.assertEqual(y, 461)
-        self.assertEqual(h, 251)
-        self.assertEqual(w, 209)
-        self.assertGreaterEqual(x, 164 + 649 + 8)
-        self.assertLessEqual(x + w, 1120 - 8)
-        # Very narrow window: shrink to stay inside and clear of the dashboard.
-        x, y, w, h = fb.place_floor_bev(
-            width=900, height=700, gap=8, top_margin=8,
-            dash_x=72, dash_w=649, dash_h=251, dash_y=441,
-            video_x=72, video_w=720)
-        self.assertGreaterEqual(x, 72 + 649 + 8)
-        self.assertLessEqual(x + w, 900 - 8)
-        self.assertGreaterEqual(w, 120)
-        self.assertLessEqual(y + h, 700 - 8)
+    def test_layout_bev_screen_bird_eye_style_no_overlap(self):
+        sizes = [(1600, 690), (1650, 850), (1120, 720), (1920, 1080),
+                 (1400, 900), (1600, 1200), (900, 700)]
+        for width, height in sizes:
+            with self.subTest(size=(width, height)):
+                layout = fb.layout_bev_screen(
+                    width, height, margin=8, gap=8, bev_frac=0.22,
+                    dashboard_logical=(980, 380), default_dash_scale=0.663)
+                bx, by, bw, bh = layout["bev"]
+                vx, vy, vw, vh = layout["video"]
+                dx, dy, dw, dh = layout["dashboard"]
+                # BEV is the left column, smaller than bird_eye's main panel.
+                self.assertLess(bx + bw, vx)
+                self.assertLessEqual(bw, max(160, int(width * 0.22)) + 1)
+                self.assertAlmostEqual(bw / bh, 5.0 / 6.0, places=2)
+                # Front view is 16:9 on top of the right column.
+                self.assertAlmostEqual(vw / vh, 16.0 / 9.0, places=2)
+                self.assertGreater(vw, 0)
+                # Dashboard is below the front view, scaled down at most 0.663.
+                self.assertGreater(dy, vy + vh)
+                self.assertLessEqual(layout["dashboard_scale"], 0.663 + 1e-9)
+                self.assertGreaterEqual(layout["dashboard_scale"], 0.45)
+                self.assertEqual((dw, dh),
+                                 (int(980 * layout["dashboard_scale"]),
+                                  int(380 * layout["dashboard_scale"])))
+                # Everything is inside the widget.
+                for x, y, w, h in ((bx, by, bw, bh), (vx, vy, vw, vh),
+                                   (dx, dy, dw, dh)):
+                    self.assertGreaterEqual(x, 0)
+                    self.assertGreaterEqual(y, 0)
+                    self.assertLessEqual(x + w, width)
+                    self.assertLessEqual(y + h, height)
+                # No rectangle overlaps another.
+                self.assertFalse(_overlap((bx, by, bw, bh), (vx, vy, vw, vh)))
+                self.assertFalse(_overlap((bx, by, bw, bh), (dx, dy, dw, dh)))
+                self.assertFalse(_overlap((vx, vy, vw, vh), (dx, dy, dw, dh)))
+
+    def test_layout_bev_screen_enlarges_front_view(self):
+        layout = fb.layout_bev_screen(1600, 690, margin=8, gap=8, bev_frac=0.22,
+                                      dashboard_logical=(980, 380),
+                                      default_dash_scale=0.663)
+        vx, vy, vw, vh = layout["video"]
+        # Previous layout at 1600x690: front view 755x425 (dashboard 649x251).
+        self.assertGreater(vw, 800)
+        self.assertGreater(vh, 440)
+        self.assertLess(layout["dashboard"][3], 251)
+        # BEV smaller than bird_eye.py's left panel (~40% of the width).
+        self.assertLess(layout["bev"][2], int(1600 * 0.25))
 
     def test_draw_floor_bev_draws_robot_path_scale_and_cone(self):
         params = self.params()
